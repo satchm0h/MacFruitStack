@@ -10,6 +10,9 @@ public struct PhysicsBody: Sendable {
     public let radius: Double
     public let invMass: Double
     public let invInertia: Double
+    /// Bodies sharing a non-zero group never bounce off each other, and any contact
+    /// between them during a step is recorded (used for same-tier merges).
+    public let group: Int
     public internal(set) var isAwake: Bool = true
     var sleepTime: Double = 0
     var touching: Bool = false
@@ -62,6 +65,10 @@ public final class PhysicsWorld {
     private var warmCache: [UInt64: (Double, Double)] = [:]
     private var touchingKeys: Set<UInt64> = []
     public private(set) var impacts: [PhysicsImpact] = []
+    /// Separation (units) at which same-group bodies count as touching.
+    public var groupTouchTolerance: Double = 0.25
+    /// Same-group pairs that touched during any sub-step of the last step (key -> max depth).
+    private var groupTouches: [UInt64: Double] = [:]
 
     // Scratch.
     private var order: [Int] = []
@@ -77,12 +84,13 @@ public final class PhysicsWorld {
 
     @discardableResult
     public func addBody(id: Int, position: Vec2, radius: Double, density: Double,
-                        velocity: Vec2 = .zero, angle: Double = 0, angularVelocity: Double = 0) -> PhysicsBody {
+                        velocity: Vec2 = .zero, angle: Double = 0, angularVelocity: Double = 0,
+                        group: Int = 0) -> PhysicsBody {
         let mass = max(1e-6, density * Double.pi * radius * radius)
         let inertia = 0.5 * mass * radius * radius
         let b = PhysicsBody(id: id, position: position, velocity: velocity, angle: angle,
                             angularVelocity: angularVelocity, radius: radius,
-                            invMass: 1 / mass, invInertia: 1 / inertia)
+                            invMass: 1 / mass, invInertia: 1 / inertia, group: group)
         indexByID[id] = bodies.count
         bodies.append(b)
         return b
@@ -186,6 +194,16 @@ public final class PhysicsWorld {
         return out
     }
 
+    /// Same-group pairs that touched at any point during the last `step()`, even if they
+    /// have since separated. Sorted for determinism.
+    public func groupTouchesThisStep() -> [TouchingPair] {
+        groupTouches.map { key, depth in
+            TouchingPair(a: Int(Int32(truncatingIfNeeded: UInt32(key >> 32))),
+                         b: Int(Int32(truncatingIfNeeded: UInt32(key & 0xFFFF_FFFF))), depth: depth)
+        }
+        .sorted { $0.a != $1.a ? $0.a < $1.a : $0.b < $1.b }
+    }
+
     /// True if the body is currently in contact with anything (as of the last step).
     public func isTouching(_ id: Int) -> Bool {
         guard let i = indexByID[id] else { return false }
@@ -197,6 +215,7 @@ public final class PhysicsWorld {
     /// Advances one fixed step (`config.timeStep`) using `config.subSteps` sub-steps.
     public func step() {
         impacts.removeAll(keepingCapacity: true)
+        groupTouches.removeAll(keepingCapacity: true)
         let n = max(1, config.subSteps)
         let h = config.timeStep / Double(n)
         for _ in 0 ..< n { subStep(h) }
@@ -360,8 +379,18 @@ public final class PhysicsWorld {
             let vB = c.b >= 0 ? bodies[c.b].velocity + crossSV(bodies[c.b].angularVelocity, c.rB) : .zero
             let vA = A.velocity + crossSV(A.angularVelocity, c.rA)
             let vn = (vB - vA).dot(c.normal)
-            c.bounce = (c.separation <= config.slop && vn < -config.restitutionThreshold)
-                ? -config.restitution * vn : 0
+            let sameGroup = c.b >= 0 && A.group != 0 && A.group == bodies[c.b].group
+            if sameGroup {
+                // Matching fruit merge on contact: never bounce them apart.
+                c.bounce = 0
+                if c.separation <= groupTouchTolerance {
+                    let depth = -c.separation
+                    if let d = groupTouches[c.key] { groupTouches[c.key] = max(d, depth) } else { groupTouches[c.key] = depth }
+                }
+            } else {
+                c.bounce = (c.separation <= config.slop && vn < -config.restitutionThreshold)
+                    ? -config.restitution * vn : 0
+            }
             if c.separation <= config.slop + 0.05 {
                 newTouching.insert(c.key)
                 if !touchingKeys.contains(c.key), -vn > config.impactThreshold {

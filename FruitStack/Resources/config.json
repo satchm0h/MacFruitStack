@@ -134,7 +134,7 @@
     "mergeDelay": 0.08,
     "overflowTime": 1.0,
     "inputBuffer": 0.15,
-    "touchTolerance": 0.08,
+    "touchTolerance": 0.25,
     "chainWindow": 0.75
   }
 }

@@ -96,10 +96,11 @@ The layers are separate on purpose. Rules and physics know nothing about display
 Tools/test.sh
 ```
 
-This runs 25 tests in release mode (about 12 s):
+This runs 29 tests in release mode (about 12 s):
 
 - **Acceptance tests** from the requirements: drop distribution, merges, tie-breaking, watermelon pairs, scoring totals, overflow timing and reset, escape, merging in a corner, waking a resting fruit, pausing, save and reload, and a 60-second settled pile with no jitter or drift.
 - **Engine tests:** determinism from a seed, fast fruit not tunnelling, the drop input buffer, aim clamping, config loading and an 80-fruit performance budget.
+- **Match-contact tests:** a fruit dropped onto its match always merges, never bounces off it, from dead-centre to glancing hits, even with very bouncy settings. They also cover two matching fruit colliding fast, and a freshly merged fruit landing on its match during its merge delay.
 - **Stability test:** 16 complete bot games, checking that no fruit is ever launched out of the pile.
 
 ### Visual checks

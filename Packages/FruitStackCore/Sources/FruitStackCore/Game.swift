@@ -111,6 +111,7 @@ public final class Game {
         self.seed = seed
         world = PhysicsWorld(config: config.physics, width: config.rules.containerWidth,
                              wallHeight: config.rules.wallHeight)
+        world.groupTouchTolerance = config.rules.touchTolerance
         random = RandomSource(seed: seed)
         discovered = Array(repeating: false, count: config.maxTier)
         heldTier = 1
@@ -219,7 +220,7 @@ public final class Game {
         let fid = id ?? nextID
         nextID = max(nextID, fid + 1)
         world.addBody(id: fid, position: position, radius: type.radius, density: type.density,
-                      velocity: velocity, angle: angle, angularVelocity: angularVelocity)
+                      velocity: velocity, angle: angle, angularVelocity: angularVelocity, group: tier)
         fruitIndex[fid] = fruits.count
         fruits.append(Fruit(id: fid, tier: tier, hasTouched: hasTouched))
         largestTier = max(largestTier, tier)
@@ -265,7 +266,15 @@ public final class Game {
     private func resolveMerges() {
         let tol = config.rules.touchTolerance
         var candidates: [(a: Int, b: Int, depth: Double)] = []
-        for p in world.touchingPairs(tolerance: tol) {
+        // Pairs touching now, plus matching pairs that touched mid-step and may have been
+        // pushed apart before the step ended (R-8: no minimum contact time).
+        var pairs = world.touchingPairs(tolerance: tol)
+        var seen = Set(pairs.map { PairKey(a: $0.a, b: $0.b) })
+        for p in world.groupTouchesThisStep() where !seen.contains(PairKey(a: p.a, b: p.b)) {
+            seen.insert(PairKey(a: p.a, b: p.b))
+            pairs.append(p)
+        }
+        for p in pairs {
             guard let ia = fruitIndex[p.a], let ib = fruitIndex[p.b] else { continue }
             let fa = fruits[ia], fb = fruits[ib]
             guard fa.tier == fb.tier, fa.mergeDelay <= 0, fb.mergeDelay <= 0 else { continue }
@@ -439,6 +448,11 @@ public final class Game {
         aimX = clampAim(s.aimX)
         if dropCooldown <= 0 { pendingEvents.append(.heldReady(tier: heldTier)) }
     }
+}
+
+private struct PairKey: Hashable {
+    var a: Int
+    var b: Int
 }
 
 public struct GameSnapshot: Codable, Sendable {

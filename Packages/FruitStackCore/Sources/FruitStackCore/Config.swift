@@ -62,7 +62,7 @@ public struct RulesConfig: Codable, Equatable, Sendable {
     public var overflowTime: Double = 1.0
     public var inputBuffer: Double = 0.15
     /// Distance (units) at which two fruits count as touching for merges.
-    public var touchTolerance: Double = 0.08
+    public var touchTolerance: Double = 0.25
     /// A merge within this many seconds of its parent's creation extends a chain.
     public var chainWindow: Double = 0.75
 
