@@ -15,7 +15,7 @@ struct TitleScreen: View {
                 MenuList(model: model)
                 Text("Drop fruit · match pairs · don't overflow the crate")
                     .font(Theme.body(14, .bold))
-                    .foregroundStyle(Theme.plum.opacity(0.6))
+                    .foregroundStyle(Theme.onBackground.opacity(0.7))
             }
         }
     }
@@ -175,7 +175,7 @@ struct ModalBackdrop<Content: View>: View {
     @ViewBuilder var content: Content
     var body: some View {
         ZStack {
-            Theme.plum.opacity(0.28).ignoresSafeArea()
+            Theme.backdrop.ignoresSafeArea()
             content
         }
     }
@@ -189,6 +189,10 @@ struct SettingsScreen: View {
                 VStack(spacing: 18) {
                     OutlinedText(text: "Settings", size: 42, width: 2.2)
                     MenuList(model: model, overlayLayer: true, minWidth: 200, spacing: 8, fontSize: 18)
+                    if let notice = model.themeNotice {
+                        Text(notice).font(Theme.body(13, .bold)).foregroundStyle(Theme.accent)
+                            .multilineTextAlignment(.center).frame(maxWidth: 400)
+                    }
                     Text("Arrow keys to choose and adjust, Return to select, Esc to go back.")
                         .font(Theme.body(12, .bold)).foregroundStyle(Theme.plum.opacity(0.55))
                 }
@@ -320,7 +324,7 @@ struct HowToPlayScreen: View {
                 }
                 .frame(width: 190, height: 150)
                 HStack(spacing: 6) {
-                    Text("\(n)").font(Theme.display(16)).foregroundStyle(Theme.cream)
+                    Text("\(n)").font(Theme.display(16)).foregroundStyle(Theme.accentText)
                         .frame(width: 26, height: 26).background(Circle().fill(Theme.accent)).overlay(Circle().strokeBorder(Theme.plum, lineWidth: 1.5))
                     Text(title).font(Theme.display(22)).foregroundStyle(Theme.plum)
                 }
@@ -378,7 +382,7 @@ struct BannerView: View {
     var body: some View {
         HStack(spacing: 10) {
             Image(nsImage: ArtCache.shared.fruitImage(tier: 11, radiusPoints: 16))
-            Text(text).font(Theme.display(28)).foregroundStyle(Theme.cream)
+            Text(text).font(Theme.display(28)).foregroundStyle(Theme.accentText)
             Image(nsImage: ArtCache.shared.fruitImage(tier: 11, radiusPoints: 16))
         }
         .padding(.horizontal, 22).padding(.vertical, 6)

@@ -27,9 +27,14 @@ final class FruitNode: SKNode {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
 
+    private var lastRadius: CGFloat = 1
+
     func configure(radiusPoints r: CGFloat, scale: CGFloat, showSymbol: Bool) {
-        art.texture = ArtCache.shared.fruitTexture(tier: tier, radiusPoints: r, scale: scale)
-        art.size = ArtCache.fruitSpriteSize(radiusPoints: r, scale: scale)
+        lastRadius = r
+        let (tex, size) = ArtCache.shared.fruitTexture(tier: tier, radiusPoints: r, scale: scale)
+        art.texture = tex
+        art.size = size
+        art.blendMode = ThemeManager.shared.fruitBlend
         let s = min(26, max(11, r * 0.95)).rounded()
         symbol.isHidden = !showSymbol
         if showSymbol {
@@ -40,7 +45,12 @@ final class FruitNode: SKNode {
 
     /// Stretch existing textures while new ones are rendered during live resize.
     func resizeOnly(radiusPoints r: CGFloat, scale: CGFloat) {
-        art.size = ArtCache.fruitSpriteSize(radiusPoints: r, scale: scale)
+        // Keep the current texture's aspect; new textures arrive after the resize settles.
+        guard let t = art.texture else { return }
+        let ts = t.size()
+        let old = art.size
+        if old.width > 0 { art.size = CGSize(width: old.width * r / max(0.001, lastRadius), height: old.height * r / max(0.001, lastRadius)) } else { art.size = ts }
+        lastRadius = r
     }
 
     var angle: CGFloat {

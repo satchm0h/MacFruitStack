@@ -3,9 +3,8 @@ import FruitStackCore
 import SwiftUI
 
 enum PaperTexture {
-    static let tile: NSImage = ArtCache.shared.image("paper-tile", size: NSSize(width: 128, height: 128)) {
-        SceneArt.paperTile(size: 256, scale: 2)
-    }
+    /// Card texture from the active theme.
+    static var tile: NSImage { ArtCache.shared.paperTile }
 }
 
 /// A paper label pasted onto the scene: slightly rounded, plum outline, flat offset shadow (spec 8.6).
@@ -37,10 +36,10 @@ struct PaperCard<Content: View>: View {
 struct OutlinedText: View {
     var text: String
     var size: CGFloat
-    var fill: Color = Theme.cream
-    var outline: Color = Theme.plum
+    var fill: Color = Theme.titleFill
+    var outline: Color = Theme.titleOutline
     var width: CGFloat = 2.5
-    var shadow: Color? = Theme.accent
+    var shadow: Color? = Theme.titleShadow
 
     var body: some View {
         ZStack {
@@ -83,7 +82,7 @@ struct LabelButtonStyle: ButtonStyle {
         let shape = RoundedRectangle(cornerRadius: 9, style: .continuous)
         let pressed = configuration.isPressed
         let fill = primary ? Theme.accent : (destructive ? Theme.paperLight : Theme.paperLight)
-        let text = primary ? Theme.cream : (destructive ? Theme.danger : Theme.plum)
+        let text = primary ? Theme.accentText : (destructive ? Theme.danger : Theme.plum)
         return configuration.label
             .font(Theme.display(fontSize))
             .foregroundStyle(text)
@@ -149,6 +148,15 @@ struct MenuList: View {
             SettingRow(title: item.title, selected: selected) {
                 PaperSlider(value: Binding(get: get, set: { set($0); model.objectWillChange.send() }))
             }
+        case let .choice(get, step):
+            SettingRow(title: item.title, selected: selected) {
+                HStack(spacing: 8) {
+                    ChoiceArrow(left: true) { step(-1) }
+                    Text(get()).font(Theme.body(16, .heavy)).foregroundStyle(Theme.plum)
+                        .lineLimit(1).minimumScaleFactor(0.7).frame(width: 130)
+                    ChoiceArrow(left: false) { step(1) }
+                }
+            }
         }
     }
 }
@@ -171,6 +179,22 @@ struct SettingRow<Control: View>: View {
             RoundedRectangle(cornerRadius: 8).fill(selected ? Theme.accent.opacity(0.12) : .clear)
         )
         .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(selected ? Theme.accent : .clear, lineWidth: 2))
+    }
+}
+
+struct ChoiceArrow: View {
+    var left: Bool
+    var action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: left ? "chevron.left" : "chevron.right")
+                .font(.system(size: 12, weight: .black))
+                .foregroundStyle(Theme.plum)
+                .frame(width: 26, height: 26)
+                .background(Circle().fill(Theme.interior))
+                .overlay(Circle().strokeBorder(Theme.plum, lineWidth: 2))
+        }
+        .buttonStyle(.plain)
     }
 }
 
@@ -250,9 +274,10 @@ struct FruitSticker: View {
 }
 
 enum FruitNames {
+    /// Theme name if provided, else the config name.
     static func name(_ tier: Int) -> String {
         let c = GameConfig.standard
         guard tier >= 1, tier <= c.maxTier else { return "" }
-        return c.fruit(tier).name
+        return ThemeManager.shared.fruitName(tier, fallback: c.fruit(tier).name)
     }
 }

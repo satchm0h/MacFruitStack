@@ -1,0 +1,52 @@
+{
+  "name": "Neon Grid",
+  "author": "Fruit Stack",
+  "description": "A dark synthwave night. Every fruit is drawn in glowing laser lines.",
+  "version": 1,
+  "fruitCircleFraction": 0.5882,
+  "blend": {
+    "fruits": "add",
+    "particles": "add"
+  },
+  "fonts": {
+    "files": ["Orbitron.ttf", "Exo2.ttf"],
+    "display": "Orbitron",
+    "displayWeight": "black",
+    "body": "Exo 2"
+  },
+  "colors": {
+    "ink": "#DDF4FF",
+    "background": "#05060F",
+    "card": "#0D1233",
+    "onBackground": "#BFEFFF",
+    "interior": "#141B45",
+    "wood": "#1A2257",
+    "woodDark": "#7FA8FF",
+    "woodLight": "#2A3478",
+    "accent": "#00E5FF",
+    "accentLight": "#7FF3FF",
+    "accentText": "#04101F",
+    "danger": "#FF2E9A",
+    "cream": "#E9FBFF",
+    "tag": "#2A1B5C",
+    "tagText": "#F2E9FF",
+    "titleFill": "#060A1E",
+    "titleOutline": "#00E5FF",
+    "titleShadow": "#FF2E9A",
+    "line": "#00E5FF66",
+    "guide": "#00E5FFAA"
+  },
+  "fruits": [
+    { "juiceColor": "#FF3B6B" },
+    { "juiceColor": "#FF5A3C" },
+    { "juiceColor": "#B56BFF" },
+    { "juiceColor": "#FFB22E" },
+    { "juiceColor": "#FF7A1A" },
+    { "juiceColor": "#FF2E4D" },
+    { "juiceColor": "#C6FF3D" },
+    { "juiceColor": "#FF8FD6" },
+    { "juiceColor": "#FFE83B" },
+    { "juiceColor": "#4DFFC0" },
+    { "juiceColor": "#2DFF6E" }
+  ]
+}

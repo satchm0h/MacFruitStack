@@ -8,6 +8,8 @@ public enum FruitStyle: Sendable {
     case silhouette
     /// Dashed outline only (fruit-ladder stickers not yet made).
     case outline
+    /// Glowing laser-line rendering of the same shapes (Neon Grid theme).
+    case neon
 }
 
 /// Vintage crate-label fruit illustrations drawn with Core Graphics (spec 8.3, 8.4).
@@ -25,6 +27,8 @@ public enum FruitArt {
             ctx.translateBy(x: CGFloat(half), y: CGFloat(half))
             ctx.scaleBy(x: radius, y: radius)
             let pen = Pen(ctx: ctx, ow: outline / radius, px: 1 / radius, style: style, seed: UInt64(tier) * 7919)
+            pen.neonColor = NeonArt.fruitColors[max(0, min(10, tier - 1))]
+            pen.neonGlow = max(3, radius * 0.06)
             for part in parts(tier: tier, pen: pen) { pen.print(part) }
         }
     }
@@ -53,6 +57,8 @@ public enum FruitArt {
         let px: CGFloat
         let style: FruitStyle
         var rng: ArtRandom
+        var neonColor = RGB(0x00E5FF)
+        var neonGlow: CGFloat = 6
 
         init(ctx: CGContext, ow: CGFloat, px: CGFloat, style: FruitStyle, seed: UInt64) {
             self.ctx = ctx
@@ -74,6 +80,21 @@ public enum FruitArt {
                 ctx.setLineDash(phase: 0, lengths: [px * 5, px * 4])
                 Draw.stroke(ctx, part.path, Palette.plum.alpha(0.55), ow * 0.8, cap: .butt)
                 ctx.restoreGState()
+            case .neon:
+                // Faint body tint so shapes read as solid objects, then laser lines.
+                ctx.addPath(part.path)
+                ctx.setFillColor(neonColor.alpha(part.grain ? 0.07 : 0.04).cg)
+                ctx.fillPath()
+                let ink = Draw.NeonInk(body: neonColor, width: ow * 0.55, glow: neonGlow * 0.6)
+                Draw.neonInk = ink
+                ctx.saveGState()
+                ctx.addPath(part.path)
+                ctx.clip()
+                part.paint(ctx)
+                for (p, w) in part.keyLines { Draw.stroke(ctx, p, Palette.plum, w) }
+                ctx.restoreGState()
+                Draw.neonInk = nil
+                Draw.glowStroke(ctx, part.path, neonColor, width: ow * 1.05, glow: neonGlow)
             case .normal:
                 // 1. Paper shows through where the ink misses.
                 Draw.fill(ctx, part.path, Palette.paperLight)
@@ -122,6 +143,15 @@ public enum FruitArt {
         func shaded(_ path: CGPath, _ c: Palette.FruitColors, center: CGPoint = .zero, light: CGFloat = 0.09,
                     highlight: CGPoint? = CGPoint(x: -0.42, y: 0.4), hlSize: CGFloat = 1) -> (CGContext) -> Void {
             { ctx in
+                if self.style == .neon {
+                    // Laser highlight: a short bright arc on the upper left.
+                    if highlight != nil {
+                        let arc = CGMutablePath()
+                        arc.addArc(center: center, radius: 0.78 * hlSize, startAngle: 1.95, endAngle: 2.75, clockwise: false)
+                        Draw.stroke(ctx, arc, self.neonColor.mix(RGB(0xFFFFFF), 0.5), self.ow)
+                    }
+                    return
+                }
                 Draw.fill(ctx, path, c.shadow)
                 let t = CGAffineTransform(translationX: center.x - light, y: center.y + light)
                     .scaledBy(x: 0.93, y: 0.93)
@@ -415,6 +445,7 @@ public enum FruitArt {
         let part = Part(path: body, paint: { ctx in
             shade(ctx)
             Draw.stroke(ctx, grid, c.mark, 0.045)
+            if Draw.neonInk != nil { return } // laser style: the grid alone reads best
             for e in eyes {
                 Draw.fill(ctx, Draw.ellipse(CGPoint(x: e.x, y: e.y - 0.03), 0.05, 0.035), c.shadow)
                 Draw.fill(ctx, Draw.circle(CGPoint(x: e.x - 0.01, y: e.y + 0.035), 0.022), c.highlight)

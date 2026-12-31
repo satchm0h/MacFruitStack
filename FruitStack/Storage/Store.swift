@@ -3,13 +3,15 @@ import FruitStackCore
 
 /// Player settings (spec 7.3).
 struct Settings: Codable, Equatable {
-    var musicVolume: Double = 0.55
+    /// Music is off by default; players can turn it up in Settings.
+    var musicVolume: Double = 0
     var sfxVolume: Double = 0.8
     var reducedMotion = false
     var showGuide = true
     var showSymbols = false
     var haptics = true
     var hasSeenHowToPlay = false
+    var themeID = ThemeManager.defaultID
 
     init() {}
 
@@ -23,6 +25,7 @@ struct Settings: Codable, Equatable {
         showSymbols = (try? c.decodeIfPresent(Bool.self, forKey: .showSymbols)) ?? d.showSymbols
         haptics = (try? c.decodeIfPresent(Bool.self, forKey: .haptics)) ?? d.haptics
         hasSeenHowToPlay = (try? c.decodeIfPresent(Bool.self, forKey: .hasSeenHowToPlay)) ?? d.hasSeenHowToPlay
+        themeID = (try? c.decodeIfPresent(String.self, forKey: .themeID)) ?? d.themeID
         musicVolume = min(max(musicVolume, 0), 1)
         sfxVolume = min(max(sfxVolume, 0), 1)
     }

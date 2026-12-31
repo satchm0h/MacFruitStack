@@ -59,7 +59,7 @@ The game pauses itself when the window loses focus or the Mac goes to sleep.
 - **Screens:** title, how to play (shown on first launch), pause, game over, settings, high scores and confirmation dialogs.
 - **Layout:** in a wide window the panels sit beside the crate, and in a tall one they move to the top and bottom. The crate is never covered during play.
 - **Motion:** pop-in for the held fruit, a landing squash scaled to the impact, merges that pull together and pop, juice drops, rising score numbers, confetti and a banner for the first watermelon, a seed burst when two watermelons clear, a pulsing overflow line, and a game-over fade that leaves the fruit responsible at full color.
-- **Audio:** merge sounds rise in pitch with tier, chain reactions step up a scale, landing volume follows impact strength (with a voice limit), and the music track loops seamlessly.
+- **Audio:** music is off by default (turn it up in Settings). Merge sounds rise in pitch with tier, chain reactions step up a scale, landing volume follows impact strength (with a voice limit), and the music track loops seamlessly.
 - **Accessibility:** reduced motion (it also follows the system setting on first launch), optional fruit symbols so fruit is never identified by color alone, a guide-line toggle, and no flashing faster than 1.5 Hz.
 - **Saving:** an unfinished game (Continue on the title screen), the top 10 scores, lifetime stats and settings.
 - **Save Picture:** saves a PNG of the final pile from the game-over screen.

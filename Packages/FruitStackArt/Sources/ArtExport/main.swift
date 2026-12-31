@@ -107,6 +107,44 @@ case "scene":
     writePNG(img, out)
     writePNG(IconArt.icon(size: 512), "/tmp/icon512.png")
     print("wrote \(out)")
+case "neon-theme":
+    // Writes the Neon Grid theme as plain image files, exactly like a user theme.
+    let dir = args.count > 2 ? args[2] : "/tmp/neon-grid"
+    try? FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
+    let ppu: CGFloat = 14 // reference pixels per game unit
+    for t in 1 ... 11 {
+        let r = diameters[t - 1] / 2 * ppu
+        writePNG(FruitArt.image(tier: t, radius: r, outline: 4, style: .neon), "\(dir)/fruit_\(String(format: "%02d", t)).png")
+        writePNG(NeonArt.badge(tier: t, size: 96), "\(dir)/symbol_\(String(format: "%02d", t)).png")
+    }
+    writePNG(NeonArt.crateBack(ppu: 16), "\(dir)/crate_back.png")
+    writePNG(NeonArt.crateFront(ppu: 16), "\(dir)/crate_front.png")
+    writePNG(NeonArt.background(width: 2880, height: 1800, scale: 2), "\(dir)/background.png")
+    writePNG(NeonArt.spark(size: 64), "\(dir)/particle_juice.png")
+    writePNG(NeonArt.shard(size: 48), "\(dir)/particle_seed.png")
+    writePNG(NeonArt.streak(size: 48), "\(dir)/particle_confetti.png")
+    writePNG(NeonArt.cardTile(size: 256, scale: 2), "\(dir)/paper.png")
+    writePNG(NeonArt.icon(size: 1024), "\(dir)/icon.png")
+    print("wrote \(dir)")
+case "neon-sheet":
+    let out = args.count > 2 ? args[2] : "/tmp/neon-sheet.png"
+    let ppu: CGFloat = 9
+    let W = 1800, H = 900
+    let img = Draw.image(width: W, height: H) { ctx in
+        ctx.draw(NeonArt.background(width: W, height: H, scale: 1), in: CGRect(x: 0, y: 0, width: W, height: H))
+        var x: CGFloat = 30
+        for (i, d) in diameters.enumerated() {
+            let r = d * ppu / 2
+            let f = FruitArt.image(tier: i + 1, radius: r, outline: 3, style: .neon)
+            let sz = CGFloat(f.width)
+            ctx.setBlendMode(.plusLighter)
+            ctx.draw(f, in: CGRect(x: x + r - sz / 2, y: 500 - sz / 2 + r * 0.0, width: sz, height: sz))
+            ctx.setBlendMode(.normal)
+            x += d * ppu + 18
+        }
+    }
+    writePNG(img, out)
+    print("wrote \(out)")
 default:
     print("usage: art-export sheet|fruits|icon <out>")
 }

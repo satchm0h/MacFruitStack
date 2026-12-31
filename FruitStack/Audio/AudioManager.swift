@@ -17,7 +17,12 @@ final class AudioManager {
     private var lastPlayed: [String: TimeInterval] = [:]
     private let voiceCount = 14
 
-    var musicVolume: Float = 0.55 { didSet { musicMixer.outputVolume = musicVolume * duck } }
+    var musicVolume: Float = 0 {
+        didSet {
+            musicMixer.outputVolume = musicVolume * duck
+            if musicVolume > 0 { startMusic() }
+        }
+    }
     var sfxVolume: Float = 0.8 { didSet { sfxMixer.outputVolume = sfxVolume } }
     private var duck: Float = 1
 
@@ -70,8 +75,9 @@ final class AudioManager {
         }
     }
 
+    /// Starts the loop the first time music is audible (it stays silent at volume 0).
     func startMusic() {
-        guard started, let mb = musicBuffer, !musicNode.isPlaying else { return }
+        guard started, musicVolume > 0, let mb = musicBuffer, !musicNode.isPlaying else { return }
         musicNode.scheduleBuffer(mb, at: nil, options: [.loops], completionHandler: nil)
         musicNode.play()
     }

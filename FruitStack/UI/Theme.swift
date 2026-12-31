@@ -6,24 +6,61 @@ import SwiftUI
 enum Theme {
     static func color(_ c: RGB) -> Color { Color(.sRGB, red: c.r, green: c.g, blue: c.b, opacity: c.a) }
 
-    static let plum = color(Palette.plum)
-    static let paper = color(Palette.paper)
-    static let paperLight = color(Palette.paperLight)
-    static let wood = color(Palette.wood)
-    static let woodDark = color(Palette.woodDark)
-    static let interior = color(Palette.interior)
-    static let accent = color(Palette.accent)
-    static let danger = color(Palette.danger)
-    static let mustard = color(Palette.mustard)
-    static let cream = color(Palette.cream)
+    // Colors come from the active theme's palette.
+    static var plum: Color { color(Palette.plum) }
+    static var paper: Color { color(Palette.paper) }
+    static var paperLight: Color { color(Palette.paperLight) }
+    static var wood: Color { color(Palette.wood) }
+    static var woodDark: Color { color(Palette.woodDark) }
+    static var interior: Color { color(Palette.interior) }
+    static var accent: Color { color(Palette.accent) }
+    static var danger: Color { color(Palette.danger) }
+    static var mustard: Color { color(Palette.mustard) }
+    static var cream: Color { color(Palette.cream) }
+    static var accentText: Color { color(Palette.active.accentText) }
+    static var tagText: Color { color(Palette.active.tagText) }
+    static var onBackground: Color { color(Palette.active.onBackground) }
+    static var titleFill: Color { color(Palette.active.titleFill) }
+    static var titleOutline: Color { color(Palette.active.titleOutline) }
+    static var titleShadow: Color { color(Palette.active.titleShadow) }
 
-    static let displayFontName = "LilitaOne"
-    static let bodyFontName = "Nunito"
+    /// True when the theme's background is dark.
+    static var isDark: Bool {
+        let c = Palette.paper
+        return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b < 0.4
+    }
 
-    /// Chunky crate-label display face.
-    static func display(_ size: CGFloat) -> Font { .custom(displayFontName, size: size) }
+    /// Veil behind modal cards.
+    static var backdrop: Color { isDark ? Color.black.opacity(0.5) : plum.opacity(0.28) }
 
-    /// Rounded body face with equal-width digits.
+    static let builtInDisplayFont = "LilitaOne"
+    static let builtInBodyFont = "Nunito"
+    static var displayFontName: String { ThemeManager.shared.displayFontName ?? builtInDisplayFont }
+    static var bodyFontName: String { ThemeManager.shared.bodyFontName ?? builtInBodyFont }
+
+    private static func weight(_ name: String?) -> Font.Weight? {
+        switch name?.lowercased() {
+        case "ultralight": return .ultraLight
+        case "thin": return .thin
+        case "light": return .light
+        case "regular": return .regular
+        case "medium": return .medium
+        case "semibold": return .semibold
+        case "bold": return .bold
+        case "heavy": return .heavy
+        case "black": return .black
+        default: return nil
+        }
+    }
+
+    /// Display face (crate-label lettering by default).
+    static func display(_ size: CGFloat) -> Font {
+        let f = Font.custom(displayFontName, size: size)
+        if let w = weight(ThemeManager.shared.displayWeight) { return f.weight(w) }
+        return f
+    }
+
+    /// Body face with equal-width digits.
     static func body(_ size: CGFloat, _ weight: Font.Weight = .bold) -> Font {
         .custom(bodyFontName, size: size).weight(weight).monospacedDigit()
     }
@@ -37,7 +74,9 @@ enum Theme {
 
     /// NSFont for Core Text rendering (score pop-ups).
     static func nsBody(_ size: CGFloat, weight: NSFont.Weight = .black) -> NSFont {
-        let base = NSFont(name: bodyFontName, size: size) ?? .systemFont(ofSize: size, weight: weight)
+        let base = NSFont(name: bodyFontName, size: size)
+            ?? NSFontManager.shared.font(withFamily: bodyFontName, traits: [], weight: 9, size: size)
+            ?? .systemFont(ofSize: size, weight: weight)
         let desc = base.fontDescriptor.addingAttributes([
             .traits: [NSFontDescriptor.TraitKey.weight: weight],
             .featureSettings: [[NSFontDescriptor.FeatureKey.typeIdentifier: kNumberSpacingType,

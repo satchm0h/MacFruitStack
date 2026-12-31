@@ -26,26 +26,101 @@ public struct RGB: Sendable, Equatable {
     }
 }
 
-/// "Market Crate" palette (spec 8.4, 8.5).
+/// A complete set of named colors. Themes override any subset (see `PaletteSet.keys`).
+public struct PaletteSet: Sendable {
+    /// Outlines, key lines and text on cards.
+    public var ink = RGB(0x3B2230)
+    /// Scene background (paper).
+    public var background = RGB(0xFBF1DC)
+    /// UI cards/labels and the paper showing through printed fruit.
+    public var card = RGB(0xFFF8EA)
+    /// Text drawn directly on the background.
+    public var onBackground = RGB(0x3B2230)
+    public var wood = RGB(0xC98F56)
+    public var woodDark = RGB(0xA46F3E)
+    public var woodLight = RGB(0xDDAA72)
+    public var interior = RGB(0xF3DFBC)
+    public var accent = RGB(0x1F7A78)
+    public var accentLight = RGB(0x5FA8A3)
+    /// Text on accent-colored buttons.
+    public var accentText = RGB(0xFFF3D6)
+    public var danger = RGB(0xD62839)
+    public var leaf = RGB(0x3F8F3F)
+    public var leafLight = RGB(0x7DB955)
+    public var leafOlive = RGB(0x6E7D2C)
+    public var stem = RGB(0x6B4A2B)
+    public var cream = RGB(0xFFF3D6)
+    /// The "next fruit" price tag.
+    public var tag = RGB(0xE9B53C)
+    public var tagText = RGB(0x3B2230)
+    public var awningRed = RGB(0xD9644A)
+    public var hill = RGB(0xB9C98A)
+    /// Big display titles: fill, outline and offset shadow.
+    public var titleFill = RGB(0xFFF3D6)
+    public var titleOutline = RGB(0x3B2230)
+    public var titleShadow = RGB(0x1F7A78)
+    /// Overflow line when calm, and the aim guide dots.
+    public var line = RGB(0x3B2230, alpha: 0.3)
+    public var guide = RGB(0x3B2230, alpha: 0.5)
+    /// Colors of merge juice, by tier - 1.
+    public var juice: [RGB] = Palette.marketFruits.map(\.main)
+
+    public init() {}
+
+    /// JSON keys accepted by themes, mapped to properties.
+    public static let keys: [String: WritableKeyPath<PaletteSet, RGB>] = [
+        "ink": \.ink, "background": \.background, "card": \.card, "onBackground": \.onBackground,
+        "wood": \.wood, "woodDark": \.woodDark, "woodLight": \.woodLight, "interior": \.interior,
+        "accent": \.accent, "accentLight": \.accentLight, "accentText": \.accentText, "danger": \.danger,
+        "leaf": \.leaf, "leafLight": \.leafLight, "leafOlive": \.leafOlive, "stem": \.stem, "cream": \.cream,
+        "tag": \.tag, "tagText": \.tagText, "awningRed": \.awningRed, "hill": \.hill,
+        "titleFill": \.titleFill, "titleOutline": \.titleOutline, "titleShadow": \.titleShadow,
+        "line": \.line, "guide": \.guide,
+    ]
+}
+
+extension RGB {
+    /// Parses "#RRGGBB" or "#RRGGBBAA".
+    public init?(hex: String) {
+        var h = hex.trimmingCharacters(in: .whitespaces)
+        if h.hasPrefix("#") { h.removeFirst() }
+        guard h.count == 6 || h.count == 8, let v = UInt64(h, radix: 16) else { return nil }
+        if h.count == 6 {
+            self.init(UInt32(v))
+        } else {
+            self.init(UInt32(v >> 8), alpha: CGFloat(v & 0xFF) / 255)
+        }
+    }
+
+    public var hex: String {
+        let c = { (v: CGFloat) in String(format: "%02X", Int((max(0, min(1, v)) * 255).rounded())) }
+        return "#" + c(r) + c(g) + c(b) + (a < 1 ? c(a) : "")
+    }
+}
+
+/// Active palette. The procedural art and the UI read colors through here, so a theme
+/// can recolor everything by replacing `Palette.active`.
 public enum Palette {
-    public static let plum = RGB(0x3B2230)
-    public static let paper = RGB(0xFBF1DC)
-    public static let paperLight = RGB(0xFFF8EA)
-    public static let wood = RGB(0xC98F56)
-    public static let woodDark = RGB(0xA46F3E)
-    public static let woodLight = RGB(0xDDAA72)
-    public static let interior = RGB(0xF3DFBC)
-    public static let accent = RGB(0x1F7A78)
-    public static let accentLight = RGB(0x5FA8A3)
-    public static let danger = RGB(0xD62839)
-    public static let leaf = RGB(0x3F8F3F)
-    public static let leafLight = RGB(0x7DB955)
-    public static let leafOlive = RGB(0x6E7D2C)
-    public static let stem = RGB(0x6B4A2B)
-    public static let cream = RGB(0xFFF3D6)
-    public static let mustard = RGB(0xE9B53C)
-    public static let awningRed = RGB(0xD9644A)
-    public static let hill = RGB(0xB9C98A)
+    nonisolated(unsafe) public static var active = PaletteSet()
+
+    public static var plum: RGB { active.ink }
+    public static var paper: RGB { active.background }
+    public static var paperLight: RGB { active.card }
+    public static var wood: RGB { active.wood }
+    public static var woodDark: RGB { active.woodDark }
+    public static var woodLight: RGB { active.woodLight }
+    public static var interior: RGB { active.interior }
+    public static var accent: RGB { active.accent }
+    public static var accentLight: RGB { active.accentLight }
+    public static var danger: RGB { active.danger }
+    public static var leaf: RGB { active.leaf }
+    public static var leafLight: RGB { active.leafLight }
+    public static var leafOlive: RGB { active.leafOlive }
+    public static var stem: RGB { active.stem }
+    public static var cream: RGB { active.cream }
+    public static var mustard: RGB { active.tag }
+    public static var awningRed: RGB { active.awningRed }
+    public static var hill: RGB { active.hill }
 
     public struct FruitColors: Sendable {
         public var main: RGB
@@ -55,7 +130,9 @@ public enum Palette {
     }
 
     /// Indexed by tier - 1.
-    public static let fruits: [FruitColors] = [
+    public static var fruits: [FruitColors] { marketFruits }
+
+    public static let marketFruits: [FruitColors] = [
         // 1 Cherry
         FruitColors(main: RGB(0xB3123A), shadow: RGB(0x7C0B28), highlight: RGB(0xE8697F), mark: RGB(0x7C0B28)),
         // 2 Strawberry
@@ -81,5 +158,5 @@ public enum Palette {
     ]
 
     /// Colors for confetti and UI accents.
-    public static let confetti: [RGB] = [accent, danger, mustard, RGB(0xF0483E), leaf, RGB(0x7A4FA3), RGB(0xFFA62B)]
+    public static var confetti: [RGB] { [accent, danger, mustard, RGB(0xF0483E), leaf, RGB(0x7A4FA3), RGB(0xFFA62B)] }
 }

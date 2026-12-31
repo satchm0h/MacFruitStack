@@ -56,13 +56,64 @@ public enum Draw {
         return p
     }
 
+    /// When set, fills and strokes are drawn as glowing laser lines (neon style).
+    struct NeonInk {
+        var body: RGB
+        var width: CGFloat
+        var glow: CGFloat
+    }
+
+    nonisolated(unsafe) static var neonInk: NeonInk?
+
+    /// Brightened, saturated version of a color for laser lines.
+    static func neonize(_ c: RGB, body: RGB) -> RGB {
+        let mx = max(c.r, c.g, c.b), mn = min(c.r, c.g, c.b)
+        let sat = mx > 0 ? (mx - mn) / mx : 0
+        if sat < 0.2 { return body.mix(RGB(0xFFFFFF), 0.55) }
+        let k = 1 / max(mx, 0.001)
+        let bright = RGB(r: c.r * k, g: c.g * k, b: c.b * k)
+        return bright.mix(body, 0.25)
+    }
+
+    /// Glowing stroke: a blurred halo, then a hot pale core. `glow` is in device pixels.
+    public static func glowStroke(_ ctx: CGContext, _ path: CGPath, _ c: RGB, width: CGFloat, glow: CGFloat) {
+        ctx.saveGState()
+        ctx.setShadow(offset: .zero, blur: glow, color: c.alpha(0.95).cg)
+        ctx.addPath(path)
+        ctx.setStrokeColor(c.cg)
+        ctx.setLineWidth(width)
+        ctx.setLineJoin(.round)
+        ctx.setLineCap(.round)
+        ctx.strokePath()
+        ctx.setShadow(offset: .zero, blur: glow * 2.2, color: c.alpha(0.55).cg)
+        ctx.addPath(path)
+        ctx.strokePath()
+        ctx.restoreGState()
+        ctx.saveGState()
+        ctx.addPath(path)
+        ctx.setStrokeColor(c.mix(RGB(0xFFFFFF), 0.65).cg)
+        ctx.setLineWidth(width * 0.42)
+        ctx.setLineJoin(.round)
+        ctx.setLineCap(.round)
+        ctx.strokePath()
+        ctx.restoreGState()
+    }
+
     static func fill(_ ctx: CGContext, _ path: CGPath, _ c: RGB) {
+        if let n = neonInk {
+            glowStroke(ctx, path, neonize(c, body: n.body), width: n.width, glow: n.glow)
+            return
+        }
         ctx.addPath(path)
         ctx.setFillColor(c.cg)
         ctx.fillPath()
     }
 
     static func stroke(_ ctx: CGContext, _ path: CGPath, _ c: RGB, _ w: CGFloat, cap: CGLineCap = .round) {
+        if let n = neonInk {
+            glowStroke(ctx, path, neonize(c, body: n.body), width: max(n.width, w * 0.6), glow: n.glow)
+            return
+        }
         ctx.addPath(path)
         ctx.setStrokeColor(c.cg)
         ctx.setLineWidth(w)

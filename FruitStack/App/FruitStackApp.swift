@@ -30,6 +30,9 @@ struct FruitStackApp: App {
                 Button("How to Play") { model.overlay = .howToPlay }
                 Button("High Scores") { model.overlay = .highScores }
                 Button("Settings…") { model.overlay = .settings }.keyboardShortcut(",")
+                Divider()
+                Button("Reload Theme") { model.reloadTheme() }.keyboardShortcut("r", modifiers: [.command, .shift])
+                Button("Open Themes Folder") { model.openThemesFolder() }
             }
         }
     }
@@ -51,26 +54,30 @@ struct RootView: View {
                     .onChange(of: geo.size) { _, s in model.updateLayout(size: s, scale: displayScale) }
                     .onChange(of: displayScale) { _, sc in model.updateLayout(size: geo.size, scale: sc) }
 
-                if model.screen != .title {
-                    HUDView(model: model)
-                        .allowsHitTesting(model.screen == .playing)
-                }
+                // Interface layers are rebuilt when the theme changes; the game view is not.
+                ZStack {
+                    if model.screen != .title {
+                        HUDView(model: model)
+                            .allowsHitTesting(model.screen == .playing)
+                    }
 
-                switch model.screen {
-                case .title: TitleScreen(model: model)
-                case .paused: PauseScreen(model: model)
-                case .gameOver: GameOverScreen(model: model)
-                case .playing: EmptyView()
-                }
+                    switch model.screen {
+                    case .title: TitleScreen(model: model)
+                    case .paused: PauseScreen(model: model)
+                    case .gameOver: GameOverScreen(model: model)
+                    case .playing: EmptyView()
+                    }
 
-                if let overlay = model.overlay {
-                    switch overlay {
-                    case .howToPlay: HowToPlayScreen(model: model)
-                    case .highScores: HighScoresScreen(model: model)
-                    case .settings: SettingsScreen(model: model)
-                    case let .confirm(kind): ConfirmScreen(model: model, kind: kind)
+                    if let overlay = model.overlay {
+                        switch overlay {
+                        case .howToPlay: HowToPlayScreen(model: model)
+                        case .highScores: HighScoresScreen(model: model)
+                        case .settings: SettingsScreen(model: model)
+                        case let .confirm(kind): ConfirmScreen(model: model, kind: kind)
+                        }
                     }
                 }
+                .id(model.themeGeneration)
 
                 if let banner = model.banner {
                     BannerView(text: banner)
@@ -84,5 +91,6 @@ struct RootView: View {
         }
         .ignoresSafeArea()
         .background(Theme.paper)
+        .preferredColorScheme(Theme.isDark ? .dark : .light)
     }
 }

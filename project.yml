@@ -22,10 +22,14 @@ targets:
       - path: FruitStack
         excludes:
           - "Resources/Fonts/*.txt"
+          - "Resources/Themes/**"
       - path: FruitStack/Resources/Fonts
         buildPhase: resources
         type: folder
       - path: FruitStack/Resources/Audio
+        buildPhase: resources
+        type: folder
+      - path: FruitStack/Resources/Themes
         buildPhase: resources
         type: folder
     dependencies:

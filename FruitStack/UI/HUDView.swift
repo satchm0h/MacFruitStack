@@ -120,8 +120,9 @@ struct NextTag: View {
                 HStack(spacing: 10) {
                     Circle().fill(Theme.paper).overlay(Circle().strokeBorder(Theme.plum, lineWidth: 2)).frame(width: 12, height: 12)
                     VStack(alignment: .leading, spacing: 0) {
-                        Text("NEXT").font(Theme.display(compact ? 16 : 20)).foregroundStyle(Theme.plum)
-                        Text(FruitNames.name(tier)).font(Theme.body(compact ? 11 : 13, .heavy)).foregroundStyle(Theme.plum.opacity(0.75))
+                        Text("NEXT").font(Theme.display(compact ? 16 : 20)).foregroundStyle(Theme.tagText)
+                            .lineLimit(1).minimumScaleFactor(0.6).fixedSize()
+                        Text(FruitNames.name(tier)).font(Theme.body(compact ? 11 : 13, .heavy)).foregroundStyle(Theme.tagText.opacity(0.75))
                             .lineLimit(1).minimumScaleFactor(0.7).fixedSize()
                     }
                     Spacer(minLength: 0)

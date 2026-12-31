@@ -14,8 +14,11 @@
 		1DEE74E68A5FEA96A50AA302 /* sfx_chain_03.wav in Resources */ = {isa = PBXBuildFile; fileRef = 4F65FF6BCC9DE7D6779F417A /* sfx_chain_03.wav */; };
 		1E6B03044066CDE3BC741B83 /* sfx_warning.wav in Resources */ = {isa = PBXBuildFile; fileRef = F4DB5221BEE3AC9CA6D03507 /* sfx_warning.wav */; };
 		30184D47A0D4E030D7E2144F /* sfx_pop.wav in Resources */ = {isa = PBXBuildFile; fileRef = 44F678027BA500193CB5BB18 /* sfx_pop.wav */; };
+		31A07C8084CBB79361B597F6 /* ThemeManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97C90314F4BE43A873371E9D /* ThemeManager.swift */; };
 		31C45CF63625015B406E97BD /* music_market.m4a in Resources */ = {isa = PBXBuildFile; fileRef = AD89F13BD3ABCE10BFB16714 /* music_market.m4a */; };
 		3241C1CCAFF2CE1FF7270B4A /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36C111245ADB3BBF9A503101 /* Theme.swift */; };
+		324602745DDFF121231A51EE /* Themes in Resources */ = {isa = PBXBuildFile; fileRef = 62D31BE1F89C992660748C58 /* Themes */; };
+		391373A5A80CF570256FA887 /* ThemeExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = C581D40842A52492E39EE8CA /* ThemeExporter.swift */; };
 		3A4DB15F8DD7137C25B2C617 /* sfx_merge_05.wav in Resources */ = {isa = PBXBuildFile; fileRef = 0C84432B46B922CC0B6B2EFD /* sfx_merge_05.wav */; };
 		3B51002198604A95EA1DADEC /* DebugDriver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8087B70E9E997585AE7D168A /* DebugDriver.swift */; };
 		3CBC11B553DAEA7F48A0167B /* FruitStackCore in Frameworks */ = {isa = PBXBuildFile; productRef = 3DF8DC09F24C8E601F404BBD /* FruitStackCore */; };
@@ -85,6 +88,7 @@
 		525E8EA0209F452983E5FA84 /* sfx_chain_04.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = sfx_chain_04.wav; sourceTree = "<group>"; };
 		561FC4A12CB53FCE79EB09DC /* ArtCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtCache.swift; sourceTree = "<group>"; };
 		5FADF31B0E696CCCBB8EBA1C /* LilitaOne-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "LilitaOne-Regular.ttf"; sourceTree = "<group>"; };
+		62D31BE1F89C992660748C58 /* Themes */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Themes; path = FruitStack/Resources/Themes; sourceTree = SOURCE_ROOT; };
 		6D2E9D613636D22E825583EA /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		6F0DD929CFB46903E0376BE5 /* sfx_merge_01.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = sfx_merge_01.wav; sourceTree = "<group>"; };
 		70C154C58438A0F75E43FB2A /* sfx_chain_08.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = sfx_chain_08.wav; sourceTree = "<group>"; };
@@ -96,6 +100,7 @@
 		8C67D05EADA76A3A19B665CC /* sfx_merge_04.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = sfx_merge_04.wav; sourceTree = "<group>"; };
 		8D946C5EC26CD6A77536C747 /* FruitNode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FruitNode.swift; sourceTree = "<group>"; };
 		96E45C9AC22249D4831ED99E /* Audio */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Audio; path = FruitStack/Resources/Audio; sourceTree = SOURCE_ROOT; };
+		97C90314F4BE43A873371E9D /* ThemeManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeManager.swift; sourceTree = "<group>"; };
 		999626F912172E257FB56E4C /* sfx_merge_10.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = sfx_merge_10.wav; sourceTree = "<group>"; };
 		9AE66EDF8298ED91FB907991 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		9C7B4BCD26E544E3D3493B15 /* Nunito-Variable.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Nunito-Variable.ttf"; sourceTree = "<group>"; };
@@ -107,6 +112,7 @@
 		B7D09D5A9C9CDDF01B6E8ECB /* FruitStackArt */ = {isa = PBXFileReference; lastKnownFileType = folder; name = FruitStackArt; path = Packages/FruitStackArt; sourceTree = SOURCE_ROOT; };
 		BB00D310336B7A21F406F463 /* GameScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameScene.swift; sourceTree = "<group>"; };
 		C51FCB828148E009D761CED7 /* sfx_merge_07.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = sfx_merge_07.wav; sourceTree = "<group>"; };
+		C581D40842A52492E39EE8CA /* ThemeExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeExporter.swift; sourceTree = "<group>"; };
 		C81C2F2EE8CA47F90D4A838E /* sfx_merge_11.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = sfx_merge_11.wav; sourceTree = "<group>"; };
 		CA9FE78C4B7E1915EDC63860 /* Screens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Screens.swift; sourceTree = "<group>"; };
 		D12E27CD3927295405257BA4 /* sfx_menu_back.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = sfx_menu_back.wav; sourceTree = "<group>"; };
@@ -138,6 +144,7 @@
 				96E45C9AC22249D4831ED99E /* Audio */,
 				8B58F28936739BD8EB8B7EC4 /* config.json */,
 				E93064A0B04D10C1F6F88ADF /* Fonts */,
+				62D31BE1F89C992660748C58 /* Themes */,
 				70776ED1F36F6574A3CFE83D /* Audio */,
 				A1664F9B2CE301AC1992BCB1 /* Fonts */,
 			);
@@ -215,6 +222,15 @@
 			path = Audio;
 			sourceTree = "<group>";
 		};
+		98DDB5B83C61B1AA014CF049 /* Theme */ = {
+			isa = PBXGroup;
+			children = (
+				C581D40842A52492E39EE8CA /* ThemeExporter.swift */,
+				97C90314F4BE43A873371E9D /* ThemeManager.swift */,
+			);
+			path = Theme;
+			sourceTree = "<group>";
+		};
 		A1664F9B2CE301AC1992BCB1 /* Fonts */ = {
 			isa = PBXGroup;
 			children = (
@@ -262,6 +278,7 @@
 				F8BDD4C9FF97EB4F16D9673E /* Game */,
 				28A91BA568C60D9B76065954 /* Resources */,
 				348757C627E52FA4D4ADC376 /* Storage */,
+				98DDB5B83C61B1AA014CF049 /* Theme */,
 				A64C3852C419331813D00A24 /* UI */,
 			);
 			path = FruitStack;
@@ -350,6 +367,7 @@
 				639C6BDDBCE571BFF1AF60C8 /* Fonts in Resources */,
 				FC7CBDA39F77F2EF0EBBDFE1 /* LilitaOne-Regular.ttf in Resources */,
 				A65A99DA991B6D8C61FE09EE /* Nunito-Variable.ttf in Resources */,
+				324602745DDFF121231A51EE /* Themes in Resources */,
 				FDBF27FCB3556AC260674464 /* config.json in Resources */,
 				31C45CF63625015B406E97BD /* music_market.m4a in Resources */,
 				8E4C48BD9FB6EFF1A07916EB /* sfx_chain_01.wav in Resources */,
@@ -405,6 +423,8 @@
 				F52C82086D4EA7927D4ADFEB /* Screens.swift in Sources */,
 				CB38406241F23008920C037B /* Store.swift in Sources */,
 				3241C1CCAFF2CE1FF7270B4A /* Theme.swift in Sources */,
+				391373A5A80CF570256FA887 /* ThemeExporter.swift in Sources */,
+				31A07C8084CBB79361B597F6 /* ThemeManager.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

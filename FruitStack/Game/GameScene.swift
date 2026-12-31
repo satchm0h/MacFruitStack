@@ -83,7 +83,7 @@ final class GameScene: SKScene {
         super.init(size: size)
         anchorPoint = .zero
         scaleMode = .resizeFill
-        backgroundColor = NSColor(srgbRed: Palette.paper.r, green: Palette.paper.g, blue: Palette.paper.b, alpha: 1)
+        backgroundColor = NSColor(rgb: Palette.paper)
         bgNode.anchorPoint = .zero
         bgNode.zPosition = -100
         addChild(bgNode)
@@ -99,7 +99,7 @@ final class GameScene: SKScene {
         dimNode.anchorPoint = .zero
         dimNode.zPosition = 50
         dimNode.alpha = 0
-        dimNode.color = NSColor(srgbRed: Palette.paper.r, green: Palette.paper.g, blue: Palette.paper.b, alpha: 1)
+        dimNode.color = NSColor(rgb: Palette.paper)
         fruitLayer.addChild(dimNode)
     }
 
@@ -151,12 +151,27 @@ final class GameScene: SKScene {
         let W = Int(layout.size.width * s), H = Int(layout.size.height * s)
         guard W > 0, H > 0 else { return }
         ArtCache.shared.purgeTextures()
-        bgNode.texture = SKTexture(cgImage: SceneArt.background(width: W, height: H, scale: s))
-        crateBack.texture = SKTexture(cgImage: SceneArt.crateBack(ppu: ppu * s))
-        crateFront.texture = SKTexture(cgImage: SceneArt.crateFront(ppu: ppu * s, outline: ArtCache.outlinePoints * s))
+        let art = ArtCache.shared
+        bgNode.texture = SKTexture(cgImage: art.background(width: W, height: H, scale: s))
+        crateBack.texture = SKTexture(cgImage: art.crateBack(ppu: ppu * s))
+        crateFront.texture = SKTexture(cgImage: art.crateFront(ppu: ppu * s, outline: ArtCache.outlinePoints * s))
+        crateBack.blendMode = ThemeManager.shared.crateBackBlend
+        crateFront.blendMode = ThemeManager.shared.crateFrontBlend
         texturesPPU = ppu
         refreshFruitTextures()
         buildDashes()
+    }
+
+    /// Re-renders everything for a newly activated theme.
+    func themeChanged() {
+        backgroundColor = NSColor(rgb: Palette.paper)
+        dimNode.color = NSColor(rgb: Palette.paper)
+        heldNode?.removeFromParent()
+        heldNode = nil
+        for d in guideDots { d.removeFromParent() }
+        guideDots.removeAll()
+        rebuildTextures()
+        if let game { syncHeld(views: game.fruitViews()) }
     }
 
     private func refreshFruitTextures() {
@@ -336,7 +351,7 @@ final class GameScene: SKScene {
             lineLayer.addChild(d)
             guideDots.append(d)
         }
-        let col = input.armed ? NSColor(rgb: Palette.accent, alpha: 0.75) : NSColor(rgb: Palette.plum, alpha: 0.5)
+        let col = input.armed ? NSColor(rgb: Palette.accent, alpha: 0.75) : NSColor(rgb: Palette.active.guide)
         for (i, d) in guideDots.enumerated() {
             if i < count {
                 d.isHidden = false
@@ -352,7 +367,7 @@ final class GameScene: SKScene {
 
     private func updateLineColor() {
         guard let game else {
-            for d in dashes { d.color = NSColor(rgb: Palette.plum, alpha: 0.3) }
+            for d in dashes { d.color = NSColor(rgb: Palette.active.line) }
             return
         }
         let warn = game.overflowWarningActive && game.state == .playing
@@ -363,7 +378,7 @@ final class GameScene: SKScene {
             let k = 0.55 + 0.45 * game.overflowProgress
             col = NSColor(rgb: Palette.danger, alpha: CGFloat(0.45 + 0.55 * p * k))
         } else {
-            col = NSColor(rgb: Palette.plum, alpha: 0.3)
+            col = NSColor(rgb: Palette.active.line)
         }
         for d in dashes { d.color = col; d.yScale = warn ? 1.35 : 1 }
     }
@@ -434,12 +449,14 @@ final class GameScene: SKScene {
     }
 
     private func showMerge(_ m: MergeEvent) {
-        let colors = Palette.fruits[m.tier - 1]
+        let juice = Palette.active.juice[max(0, min(10, m.tier - 1))]
         let mid = pt(m.position.x, m.position.y)
         // Originals pull together and fade.
         for (p, _) in [(m.positionA, m.removedA), (m.positionB, m.removedB)] {
-            let ghost = SKSpriteNode(texture: ArtCache.shared.fruitTexture(tier: m.tier, radiusPoints: radius(m.tier), scale: backingScale))
-            ghost.size = ArtCache.fruitSpriteSize(radiusPoints: radius(m.tier), scale: backingScale)
+            let (gt, gs) = ArtCache.shared.fruitTexture(tier: m.tier, radiusPoints: radius(m.tier), scale: backingScale)
+            let ghost = SKSpriteNode(texture: gt)
+            ghost.size = gs
+            ghost.blendMode = ThemeManager.shared.fruitBlend
             ghost.position = pt(p.x, p.y)
             ghost.zPosition = CGFloat(m.tier) - 0.5
             fruitLayer.addChild(ghost)
@@ -471,7 +488,7 @@ final class GameScene: SKScene {
         if big {
             burstWatermelons(at: mid)
         } else {
-            spray(at: mid, count: count, color: colors.main, speed: 60 + r * 3, size: max(5, r * 0.32))
+            spray(at: mid, count: count, color: juice, speed: 60 + r * 3, size: max(5, r * 0.32))
         }
         floatScore(m.points, at: CGPoint(x: mid.x, y: mid.y + r * 0.4), chain: m.chain)
         audio?.merge(tier: m.newTier ?? 11, chain: m.chain)
@@ -479,7 +496,7 @@ final class GameScene: SKScene {
     }
 
     private func spray(at p: CGPoint, count: Int, color: RGB, speed: CGFloat, size: CGFloat, life: Double = 0.4) {
-        let tex = ArtCache.shared.texture("drop-\(Int(size * backingScale))") { SceneArt.juiceDrop(size: size * backingScale) }
+        let tex = ArtCache.shared.particle(.juice, px: (size * backingScale).rounded())
         for i in 0 ..< count {
             let a = CGFloat(i) / CGFloat(max(1, count)) * 2 * .pi + CGFloat.random(in: -0.3 ... 0.3)
             let sp = speed * CGFloat.random(in: 0.6 ... 1.2) * (reducedMotion ? 0.5 : 1)
@@ -492,14 +509,14 @@ final class GameScene: SKScene {
     private func burstWatermelons(at p: CGPoint) {
         let r = radius(11)
         let n = reducedMotion ? 10 : 30
-        spray(at: p, count: n / 2, color: Palette.fruits[10].main, speed: 140 + r * 2, size: max(7, r * 0.22), life: 0.95)
-        spray(at: p, count: n / 2, color: Palette.awningRed.mix(Palette.danger, 0.5), speed: 120 + r * 2, size: max(7, r * 0.25), life: 0.95)
+        spray(at: p, count: n / 2, color: Palette.active.juice[10], speed: 140 + r * 2, size: max(7, r * 0.22), life: 0.95)
+        spray(at: p, count: n / 2, color: Palette.active.juice[0].mix(Palette.danger, 0.5), speed: 120 + r * 2, size: max(7, r * 0.25), life: 0.95)
         let st = max(5, r * 0.14)
-        let tex = ArtCache.shared.texture("seed-\(Int(st * backingScale))") { SceneArt.seed(size: st * backingScale) }
+        let tex = ArtCache.shared.particle(.seed, px: (st * backingScale).rounded())
         for _ in 0 ..< (reducedMotion ? 6 : 16) {
             let a = CGFloat.random(in: 0 ... 2 * .pi), sp = CGFloat.random(in: 80 ... 260)
             emit(tex, at: p, size: CGSize(width: st, height: st), color: .white, vx: cos(a) * sp, vy: sin(a) * sp + 120,
-                 life: 1.0, gravity: 520, spin: CGFloat.random(in: -10 ... 10), tint: false)
+                 life: 1.0, gravity: 520, spin: CGFloat.random(in: -10 ... 10), tint: ThemeManager.shared.provides(ThemeAsset.seed) && ThemeManager.shared.tintParticles)
         }
         if !reducedMotion { shakeTime = 0.3 }
     }
@@ -508,7 +525,7 @@ final class GameScene: SKScene {
         audio?.play("sfx_watermelon", volume: 1)
         guard !reducedMotion else { return }
         let cs: CGFloat = 9
-        let tex = ArtCache.shared.texture("confetti-\(Int(cs * backingScale))") { SceneArt.confetti(size: cs * backingScale) }
+        let tex = ArtCache.shared.particle(.confetti, px: (cs * backingScale).rounded())
         let w = 100 * ppu
         for i in 0 ..< 70 {
             let x = CGFloat.random(in: -10 ... w + 10)
@@ -521,7 +538,8 @@ final class GameScene: SKScene {
     }
 
     private func emit(_ tex: SKTexture, at p: CGPoint, size: CGSize, color: NSColor, vx: CGFloat, vy: CGFloat,
-                      life: Double, gravity: CGFloat, spin: CGFloat = 0, flutter: Bool = false, orient: Bool = false, tint: Bool = true) {
+                      life: Double, gravity: CGFloat, spin: CGFloat = 0, flutter: Bool = false, orient: Bool = false,
+                      tint: Bool = ThemeManager.shared.tintParticles) {
         let node = pool.popLast() ?? SKSpriteNode()
         node.texture = tex
         node.size = size
@@ -532,6 +550,7 @@ final class GameScene: SKScene {
         node.yScale = 1
         node.color = color
         node.colorBlendFactor = tint ? 1 : 0
+        node.blendMode = ThemeManager.shared.particleBlend
         if node.parent == nil { fxLayer.addChild(node) }
         particles.append(Particle(node: node, vx: vx, vy: vy, life: life, age: 0, gravity: gravity, spin: spin, flutter: flutter, orient: orient))
     }
@@ -673,10 +692,10 @@ enum ScoreText {
             NSGraphicsContext.saveGraphicsState()
             NSGraphicsContext.current = ns
             let outline = NSAttributedString(string: text, attributes: [
-                .font: font, .strokeColor: NSColor(rgb: Palette.plum), .strokeWidth: 22, .foregroundColor: NSColor(rgb: Palette.plum),
+                .font: font, .strokeColor: NSColor(rgb: Palette.active.titleOutline), .strokeWidth: 22, .foregroundColor: NSColor(rgb: Palette.active.titleOutline),
             ])
             outline.draw(at: NSPoint(x: pad, y: pad))
-            let fill = NSAttributedString(string: text, attributes: [.font: font, .foregroundColor: NSColor(rgb: Palette.cream)])
+            let fill = NSAttributedString(string: text, attributes: [.font: font, .foregroundColor: NSColor(rgb: Palette.active.titleFill)])
             fill.draw(at: NSPoint(x: pad, y: pad))
             NSGraphicsContext.restoreGraphicsState()
         }

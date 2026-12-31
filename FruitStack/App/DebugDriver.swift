@@ -40,6 +40,7 @@ enum DebugDriver {
             }
         }
         if d.bool(forKey: "FSSymbols") { model.settings.showSymbols = true }
+        if let theme = d.string(forKey: "FSTheme") { model.settings.themeID = theme }
         guard demo > 0 || show != nil || fill > 0 || d.string(forKey: "FSScenario") != nil else { return }
         model.overlay = nil
         if demo > 0 || fill > 0 || ["pause", "gameover"].contains(show ?? "") {

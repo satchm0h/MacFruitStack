@@ -43,6 +43,8 @@ struct MenuItem: Identifiable {
         case button(() -> Void)
         case toggle(get: () -> Bool, set: (Bool) -> Void)
         case slider(get: () -> Double, set: (Double) -> Void)
+        /// A value picked from a list: shows `get()`, `step(±1)` cycles.
+        case choice(get: () -> String, step: (Int) -> Void)
     }
 
     var id: String
@@ -67,6 +69,10 @@ final class AppModel: ObservableObject, GameSceneDelegate {
     @Published var layout = GameLayout.compute(CGSize(width: 1200, height: 860))
     /// Set when menus are driven by the keyboard, so selection highlight shows.
     @Published var keyboardNav = false
+    /// Changes whenever the theme is switched or reloaded; UI layers rebuild on it.
+    @Published private(set) var themeGeneration = 0
+    /// Last theme problem to show in Settings (nil when fine).
+    @Published private(set) var themeNotice: String?
 
     let scene: GameScene
     let audio = AudioManager()
@@ -87,7 +93,10 @@ final class AppModel: ObservableObject, GameSceneDelegate {
         #endif
         let url = Bundle.main.url(forResource: "config", withExtension: "json")
         config = GameConfig.load(from: url.flatMap { try? Data(contentsOf: $0) })
-        settings = store.loadSettings()
+        let loadedSettings = store.loadSettings()
+        settings = loadedSettings
+        // Activate the theme before the scene exists so its palette is in place.
+        let initialTheme = ThemeManager.shared.activate(id: loadedSettings.themeID)
         scores = store.loadScores()
         stats = store.loadStats()
         hasSavedGame = store.hasSavedGame
@@ -105,6 +114,7 @@ final class AppModel: ObservableObject, GameSceneDelegate {
         audio.setDucked(true)
         if !settings.hasSeenHowToPlay { overlay = .howToPlay }
         selection = defaultSelection()
+        themeNotice = initialTheme.warnings.first
         #if DEBUG
         DispatchQueue.main.async { [weak self] in if let self { DebugDriver.run(self) } }
         #endif
@@ -162,7 +172,51 @@ final class AppModel: ObservableObject, GameSceneDelegate {
     private func settingsChanged(_ old: Settings) {
         guard settings != old else { return }
         store.saveSettings(settings)
+        if settings.themeID != old.themeID { applyTheme() }
         applySettings()
+    }
+
+    // MARK: Themes
+
+    var themeName: String { ThemeManager.shared.active.name }
+
+    /// Switches to the next/previous installed theme.
+    func stepTheme(_ dir: Int) {
+        let tm = ThemeManager.shared
+        tm.discover()
+        let list = tm.themes
+        guard !list.isEmpty else { return }
+        let i = list.firstIndex { $0.id == tm.active.id } ?? 0
+        settings.themeID = list[(i + dir + list.count) % list.count].id
+    }
+
+    /// Re-reads the active theme from disk (for theme authors editing files).
+    func reloadTheme() { applyTheme() }
+
+    private func applyTheme() {
+        let pack = ThemeManager.shared.activate(id: settings.themeID)
+        themeNotice = pack.warnings.first
+        if pack.id != settings.themeID {
+            themeNotice = "Theme not found; using \(pack.name)."
+        }
+        scene.themeChanged()
+        themeGeneration += 1
+    }
+
+    func openThemesFolder() {
+        let folder = ThemeManager.shared.userFolder
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        NSWorkspace.shared.open(folder)
+    }
+
+    func exportThemeTemplate() {
+        do {
+            let url = try ThemeExporter.exportTemplate(scale: skView?.window?.backingScaleFactor ?? 2)
+            themeNotice = "Template saved as \"\(url.lastPathComponent)\" in the Themes folder."
+            NSWorkspace.shared.activateFileViewerSelecting([url])
+        } catch {
+            themeNotice = "Couldn't export the template: \(error.localizedDescription)"
+        }
     }
 
     private func applySettings() {
@@ -439,6 +493,9 @@ final class AppModel: ObservableObject, GameSceneDelegate {
             MenuItem(id: "guide", title: "Guide line", kind: .toggle(get: { [unowned self] in settings.showGuide }, set: { [unowned self] in settings.showGuide = $0 })),
             MenuItem(id: "symbols", title: "Fruit symbols", kind: .toggle(get: { [unowned self] in settings.showSymbols }, set: { [unowned self] in settings.showSymbols = $0 })),
             MenuItem(id: "haptics", title: "Trackpad haptics", kind: .toggle(get: { [unowned self] in settings.haptics }, set: { [unowned self] in settings.haptics = $0 })),
+            MenuItem(id: "theme", title: "Theme", kind: .choice(get: { [unowned self] in themeName }, step: { [unowned self] in stepTheme($0) })),
+            MenuItem(id: "themesFolder", title: "Open Themes Folder", kind: .button { [weak self] in self?.openThemesFolder() }),
+            MenuItem(id: "themeTemplate", title: "Export Theme Template", kind: .button { [weak self] in self?.exportThemeTemplate() }),
             MenuItem(id: "reset", title: "Reset scores…", kind: .button { [weak self] in self?.overlay = .confirm(.resetScores) }, destructive: true),
             MenuItem(id: "done", title: "Done", kind: .button { [weak self] in self?.overlay = nil }, primary: true),
         ]
@@ -459,6 +516,9 @@ final class AppModel: ObservableObject, GameSceneDelegate {
             action()
         case let .toggle(get, set):
             set(!get())
+            audio.play("sfx_menu_move", volume: 0.6)
+        case let .choice(_, step):
+            step(1)
             audio.play("sfx_menu_move", volume: 0.6)
         case .slider:
             break
@@ -518,6 +578,9 @@ final class AppModel: ObservableObject, GameSceneDelegate {
                     audio.play("sfx_menu_move", volume: 0.6)
                 case let .toggle(get, set):
                     set(!get())
+                    audio.play("sfx_menu_move", volume: 0.6)
+                case let .choice(_, step):
+                    step(Int(dir))
                     audio.play("sfx_menu_move", volume: 0.6)
                 default:
                     break
