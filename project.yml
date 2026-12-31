@@ -1,0 +1,57 @@
+name: FruitStack
+options:
+  bundleIdPrefix: com.fruitstack
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+packages:
+  FruitStackCore:
+    path: Packages/FruitStackCore
+  FruitStackArt:
+    path: Packages/FruitStackArt
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  FruitStack:
+    type: application
+    platform: macOS
+    sources:
+      - path: FruitStack
+        excludes:
+          - "Resources/Fonts/*.txt"
+      - path: FruitStack/Resources/Fonts
+        buildPhase: resources
+        type: folder
+      - path: FruitStack/Resources/Audio
+        buildPhase: resources
+        type: folder
+    dependencies:
+      - package: FruitStackCore
+      - package: FruitStackArt
+    info:
+      path: FruitStack/Info.plist
+      properties:
+        CFBundleDisplayName: Fruit Stack
+        CFBundleName: Fruit Stack
+        LSApplicationCategoryType: public.app-category.puzzle-games
+        NSHumanReadableCopyright: "Original game. Fonts: Lilita One, Nunito (SIL Open Font License)."
+        LSMinimumSystemVersion: "14.0"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.fruitstack.FruitStack
+        PRODUCT_NAME: Fruit Stack
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGN_STYLE: Manual
+        ENABLE_HARDENED_RUNTIME: NO
+        GENERATE_INFOPLIST_FILE: NO
+schemes:
+  FruitStack:
+    build:
+      targets:
+        FruitStack: all
+    run:
+      config: Debug

@@ -1,0 +1,140 @@
+{
+  "fruits": [
+    {
+      "tier": 1,
+      "name": "Cherry",
+      "diameter": 6,
+      "density": 1,
+      "points": 1,
+      "canDrop": true,
+      "dropWeight": 1
+    },
+    {
+      "tier": 2,
+      "name": "Strawberry",
+      "diameter": 8,
+      "density": 1,
+      "points": 3,
+      "canDrop": true,
+      "dropWeight": 1
+    },
+    {
+      "tier": 3,
+      "name": "Grapes",
+      "diameter": 11,
+      "density": 1,
+      "points": 6,
+      "canDrop": true,
+      "dropWeight": 1
+    },
+    {
+      "tier": 4,
+      "name": "Dekopon",
+      "diameter": 13,
+      "density": 1,
+      "points": 10,
+      "canDrop": true,
+      "dropWeight": 1
+    },
+    {
+      "tier": 5,
+      "name": "Persimmon",
+      "diameter": 16,
+      "density": 1,
+      "points": 15,
+      "canDrop": true,
+      "dropWeight": 1
+    },
+    {
+      "tier": 6,
+      "name": "Apple",
+      "diameter": 20,
+      "density": 1,
+      "points": 21,
+      "canDrop": false,
+      "dropWeight": 0
+    },
+    {
+      "tier": 7,
+      "name": "Pear",
+      "diameter": 24,
+      "density": 1,
+      "points": 28,
+      "canDrop": false,
+      "dropWeight": 0
+    },
+    {
+      "tier": 8,
+      "name": "Peach",
+      "diameter": 28,
+      "density": 1,
+      "points": 36,
+      "canDrop": false,
+      "dropWeight": 0
+    },
+    {
+      "tier": 9,
+      "name": "Pineapple",
+      "diameter": 33,
+      "density": 1,
+      "points": 45,
+      "canDrop": false,
+      "dropWeight": 0
+    },
+    {
+      "tier": 10,
+      "name": "Melon",
+      "diameter": 40,
+      "density": 1,
+      "points": 55,
+      "canDrop": false,
+      "dropWeight": 0
+    },
+    {
+      "tier": 11,
+      "name": "Watermelon",
+      "diameter": 48,
+      "density": 1,
+      "points": 66,
+      "canDrop": false,
+      "dropWeight": 0
+    }
+  ],
+  "physics": {
+    "timeStep": 0.016666666666666666,
+    "subSteps": 4,
+    "velocityIterations": 8,
+    "warmStart": 0.5,
+    "positionIterations": 3,
+    "gravity": 300,
+    "restitution": 0.15,
+    "restitutionThreshold": 25,
+    "friction": 0.35,
+    "wallFriction": 0.25,
+    "rollingResistance": 1.2,
+    "linearDamping": 0.05,
+    "angularDamping": 0.2,
+    "maxSpeed": 700,
+    "slop": 0.03,
+    "correctionFactor": 0.2,
+    "maxCorrection": 0.25,
+    "speculativeDistance": 1.0,
+    "sleepLinearSpeed": 2.5,
+    "sleepAngularSpeed": 0.6,
+    "timeToSleep": 0.6,
+    "impactThreshold": 30,
+    "mergePush": 18
+  },
+  "rules": {
+    "containerWidth": 100,
+    "wallHeight": 130,
+    "overflowLine": 115,
+    "heldY": 140,
+    "dropCooldown": 0.6,
+    "mergeDelay": 0.08,
+    "overflowTime": 1.0,
+    "inputBuffer": 0.15,
+    "touchTolerance": 0.08,
+    "chainWindow": 0.75
+  }
+}

@@ -93,6 +93,15 @@ public enum SceneArt {
         }
     }
 
+    /// Tileable paper texture for UI labels.
+    public static func paperTile(size: Int, scale: CGFloat, base: RGB = Palette.paperLight) -> CGImage {
+        Draw.image(width: size, height: size) { ctx in
+            ctx.setFillColor(base.cg)
+            ctx.fill(CGRect(x: 0, y: 0, width: size, height: size))
+            paperGrain(ctx, CGRect(x: 0, y: 0, width: size, height: size), px: scale, density: 0.03, seed: 123)
+        }
+    }
+
     // MARK: Crate
 
     /// Crate interior (drawn behind fruit). `ppu` = pixels per game unit.
