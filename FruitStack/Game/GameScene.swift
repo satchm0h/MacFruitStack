@@ -478,22 +478,22 @@ final class GameScene: SKScene {
         if big { audio?.play("sfx_watermelon_pair", volume: 1) }
     }
 
-    private func spray(at p: CGPoint, count: Int, color: RGB, speed: CGFloat, size: CGFloat) {
+    private func spray(at p: CGPoint, count: Int, color: RGB, speed: CGFloat, size: CGFloat, life: Double = 0.4) {
         let tex = ArtCache.shared.texture("drop-\(Int(size * backingScale))") { SceneArt.juiceDrop(size: size * backingScale) }
         for i in 0 ..< count {
             let a = CGFloat(i) / CGFloat(max(1, count)) * 2 * .pi + CGFloat.random(in: -0.3 ... 0.3)
             let sp = speed * CGFloat.random(in: 0.6 ... 1.2) * (reducedMotion ? 0.5 : 1)
             let s = size * CGFloat.random(in: 0.6 ... 1.15)
             emit(tex, at: p, size: CGSize(width: s, height: s), color: NSColor(rgb: color),
-                 vx: cos(a) * sp, vy: sin(a) * sp + speed * 0.4, life: 0.4, gravity: 420, orient: true)
+                 vx: cos(a) * sp, vy: sin(a) * sp + speed * 0.4, life: life * Double.random(in: 0.85 ... 1.1), gravity: 420, orient: true)
         }
     }
 
     private func burstWatermelons(at p: CGPoint) {
         let r = radius(11)
         let n = reducedMotion ? 10 : 30
-        spray(at: p, count: n / 2, color: Palette.fruits[10].main, speed: 140 + r * 2, size: max(7, r * 0.22))
-        spray(at: p, count: n / 2, color: Palette.awningRed.mix(Palette.danger, 0.5), speed: 120 + r * 2, size: max(7, r * 0.25))
+        spray(at: p, count: n / 2, color: Palette.fruits[10].main, speed: 140 + r * 2, size: max(7, r * 0.22), life: 0.95)
+        spray(at: p, count: n / 2, color: Palette.awningRed.mix(Palette.danger, 0.5), speed: 120 + r * 2, size: max(7, r * 0.25), life: 0.95)
         let st = max(5, r * 0.14)
         let tex = ArtCache.shared.texture("seed-\(Int(st * backingScale))") { SceneArt.seed(size: st * backingScale) }
         for _ in 0 ..< (reducedMotion ? 6 : 16) {

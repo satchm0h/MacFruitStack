@@ -40,12 +40,16 @@ enum DebugDriver {
             }
         }
         if d.bool(forKey: "FSSymbols") { model.settings.showSymbols = true }
-        guard demo > 0 || show != nil || fill > 0 else { return }
+        guard demo > 0 || show != nil || fill > 0 || d.string(forKey: "FSScenario") != nil else { return }
         model.overlay = nil
         if demo > 0 || fill > 0 || ["pause", "gameover"].contains(show ?? "") {
             model.newGame()
         }
         if fill > 0 { model.debugFastFill(drops: fill) }
+        if let sc = d.string(forKey: "FSScenario") {
+            if model.screen != .playing { model.newGame() }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { model.debugScenario(sc) }
+        }
         if demo > 0 {
             var i = 0
             Timer.scheduledTimer(withTimeInterval: demo, repeats: true) { _ in

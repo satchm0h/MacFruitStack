@@ -131,6 +131,20 @@ final class AppModel: ObservableObject, GameSceneDelegate {
         scene.start(game: g)
     }
 
+    func debugScenario(_ name: String) {
+        guard let g = game else { return }
+        switch name {
+        case "melons":
+            g.spawnFruit(tier: 10, at: Vec2(30, 60), velocity: Vec2(0, -40))
+            g.spawnFruit(tier: 10, at: Vec2(70, 60), velocity: Vec2(0, -40))
+            g.spawnFruit(tier: 10, at: Vec2(50, 100))
+        case "watermelons":
+            g.spawnFruit(tier: 11, at: Vec2(30, 24))
+            g.spawnFruit(tier: 11, at: Vec2(72, 60))
+        default: break
+        }
+    }
+
     func debugForceGameOver() {
         guard let g = game else { return }
         var i = 0
