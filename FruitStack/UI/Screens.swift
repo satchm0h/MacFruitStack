@@ -117,17 +117,17 @@ struct GameOverScreen: View {
                 VStack(spacing: 0) {
                     LabelHeading(text: "Final score", size: 14)
                     Text("\(r.score)").font(Theme.body(54, .black)).foregroundStyle(Theme.plum)
-                }
-                .overlay(alignment: .topTrailing) {
+                        .lineLimit(1).minimumScaleFactor(0.6)
                     if r.isRecord && r.score > 0 {
                         Text("NEW RECORD")
                             .font(Theme.display(15)).foregroundStyle(Theme.danger)
+                            .lineLimit(1).fixedSize()
                             .padding(.horizontal, 8).padding(.vertical, 4)
                             .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Theme.danger, lineWidth: 2.5))
-                            .rotationEffect(.degrees(12))
-                            .offset(x: 70, y: -6)
+                            .rotationEffect(.degrees(-4))
                             .scaleEffect(appear ? 1 : 2.2)
                             .opacity(appear ? 1 : 0)
+                            .padding(.top, 2)
                     }
                 }
                 HStack(spacing: 18) {
@@ -191,6 +191,10 @@ struct SettingsScreen: View {
                     MenuList(model: model, overlayLayer: true, minWidth: 200, spacing: 8, fontSize: 18)
                     if let notice = model.themeNotice {
                         Text(notice).font(Theme.body(13, .bold)).foregroundStyle(Theme.accent)
+                            .multilineTextAlignment(.center).frame(maxWidth: 400)
+                    }
+                    ForEach(ThemeManager.shared.problems.filter { $0 != model.themeNotice }, id: \.self) { problem in
+                        Text(problem).font(Theme.body(13, .bold)).foregroundStyle(Theme.danger)
                             .multilineTextAlignment(.center).frame(maxWidth: 400)
                     }
                     Text("Arrow keys to choose and adjust, Return to select, Esc to go back.")

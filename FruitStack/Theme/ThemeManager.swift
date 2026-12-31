@@ -159,9 +159,15 @@ final class ThemeManager {
     private(set) var generation = 0
 
     private var imageCache: [URL: NSImage] = [:]
+    /// Theme files that exist but couldn't be decoded (shown in Settings).
+    private(set) var unreadableFiles: Set<String> = []
     private var registeredFonts: Set<URL> = []
 
+    /// Set by debug runs so tests never touch the real Themes folder.
+    var userFolderOverride: URL?
+
     var userFolder: URL {
+        if let o = userFolderOverride { return o }
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? URL(fileURLWithPath: NSTemporaryDirectory())
         return base.appendingPathComponent("FruitStack/Themes", isDirectory: true)
@@ -195,6 +201,7 @@ final class ThemeManager {
         let pack = themes.first { $0.id == id } ?? .marketCrate
         active = pack
         imageCache.removeAll()
+        unreadableFiles.removeAll()
         registerFonts(pack)
         Palette.active = palette(for: pack)
         generation += 1
@@ -260,6 +267,15 @@ final class ThemeManager {
 
     func provides(_ asset: String) -> Bool { active.url(for: asset) != nil }
 
+    /// Problems with the active theme, for theme authors.
+    var problems: [String] {
+        var out = active.warnings
+        if !unreadableFiles.isEmpty {
+            out.append("Couldn't read " + unreadableFiles.sorted().joined(separator: ", ") + "; using built-in art instead.")
+        }
+        return out
+    }
+
     // MARK: Image loading and rendering
 
     /// Loads an image file, downsampling huge rasters so a bad file can't exhaust memory.
@@ -284,6 +300,7 @@ final class ThemeManager {
             imageCache[url] = image
             return image
         }
+        unreadableFiles.insert(url.lastPathComponent)
         return nil
     }
 

@@ -88,6 +88,7 @@ final class AppModel: ObservableObject, GameSceneDelegate {
     init() {
         #if DEBUG
         store = Store(directory: DebugDriver.storeOverride)
+        if let o = DebugDriver.storeOverride { ThemeManager.shared.userFolderOverride = o.appendingPathComponent("Themes") }
         #else
         store = Store()
         #endif
