@@ -67,6 +67,13 @@ case "fruits":
         writePNG(FruitArt.image(tier: t, radius: 256, outline: 14), "\(dir)/fruit_\(t).png")
     }
     print("wrote \(dir)")
+case "neon-icon":
+    let dir = args.count > 2 ? args[2] : "/tmp/neon-icon"
+    try? FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
+    for s in [16, 32, 64, 128, 256, 512, 1024] {
+        writePNG(NeonArt.icon(size: CGFloat(s)), "\(dir)/icon_\(s).png")
+    }
+    print("wrote \(dir)")
 case "icon":
     let dir = args.count > 2 ? args[2] : "/tmp/icon"
     try? FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)

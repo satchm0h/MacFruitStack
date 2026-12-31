@@ -197,7 +197,7 @@ final class AppModel: ObservableObject, GameSceneDelegate {
     private func applyTheme() {
         let pack = ThemeManager.shared.activate(id: settings.themeID)
         themeNotice = pack.warnings.first
-        if pack.id != settings.themeID {
+        if pack.id != (ThemeManager.aliases[settings.themeID] ?? settings.themeID) {
             themeNotice = "Theme not found; using \(pack.name)."
         }
         scene.themeChanged()

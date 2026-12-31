@@ -2,7 +2,7 @@
 
 A native macOS fruit-merging physics puzzle. Drop fruit into a wooden crate, and two of the same fruit merge into the next one up the ladder. Don't let the crate overflow.
 
-The title, art and audio are all original. The look is a vintage printed fruit-crate label ("Market Crate"): flat inks, plum outlines, slight ink misregistration and paper grain.
+The title, art and audio are all original. Two looks ship with the game. **Neon Grid** (the default) is a dark synthwave night where every fruit is drawn in glowing laser lines. **Classic** is a vintage printed fruit-crate label, with flat inks, plum outlines, slight ink misregistration and paper grain.
 
 ## Build and run
 
@@ -69,8 +69,8 @@ The game pauses itself when the window loses focus or the Mac goes to sleep.
 
 Themes replace the game's graphics without rebuilding the app. Choose one under **Settings → Theme**. Two ship with the game:
 
-- **Market Crate** (default): the printed fruit-crate label look, drawn in code at the exact screen size.
-- **Neon Grid**: a dark synthwave night with a laser-line crate, every fruit drawn in glowing laser lines, additive glow, and Orbitron and Exo 2 fonts.
+- **Neon Grid** (default): a dark synthwave night with a laser-line crate, every fruit drawn in glowing laser lines, additive glow, and Orbitron and Exo 2 fonts.
+- **Classic**: the printed fruit-crate label look ("Market Crate"), drawn in code at the exact screen size. Settings saved with the old `market-crate` id switch to it automatically.
 
 ### Making a theme
 
@@ -172,7 +172,7 @@ KEEP=1 Tools/shot.sh /tmp/hs.png 4 -FSShow highscores        # reuse the last sc
 | `-FSScenario <name>` | `melons` (makes a watermelon) or `watermelons` (clears a pair) |
 | `-FSSize WxH` | Resize the window |
 | `-FSSymbols YES` | Turn on fruit symbols |
-| `-FSTheme <id>` | Use a theme: `market-crate`, `neon-grid`, or `user:<folder name>` |
+| `-FSTheme <id>` | Use a theme: `neon-grid` (default), `classic`, or `user:<folder name>` |
 | `-FSExportTemplate YES` | Export a theme template at launch. With `-FSStore`, it goes into that scratch folder's `Themes`. |
 
 A capture can come back stale if the window is covered by another app or the main thread is busy. Check `/tmp/fs-state.txt` to confirm what state the app is really in.

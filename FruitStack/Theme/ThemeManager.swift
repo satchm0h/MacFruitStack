@@ -78,9 +78,9 @@ final class ThemePack: Identifiable {
 
     var name: String { manifest.name ?? id }
 
-    /// The procedural "Market Crate" look (no folder).
-    static let marketCrate = ThemePack(id: ThemeManager.defaultID, folder: nil, isBuiltIn: true,
-                                       manifest: ThemeManifest(name: "Market Crate", author: "Fruit Stack"))
+    /// The procedural printed fruit-crate look ("Market Crate" art direction), drawn in code.
+    static let classic = ThemePack(id: ThemeManager.classicID, folder: nil, isBuiltIn: true,
+                                   manifest: ThemeManifest(name: "Classic", author: "Fruit Stack"))
 
     private init(id: String, folder: URL?, isBuiltIn: Bool, manifest: ThemeManifest) {
         self.id = id
@@ -149,12 +149,16 @@ enum ImageFit {
 /// to the built-in procedural art, so a theme can replace as much or as little as it wants.
 final class ThemeManager {
     static let shared = ThemeManager()
-    static let defaultID = "market-crate"
+    /// Neon Grid is the default look; Classic is the built-in procedural theme.
+    static let defaultID = "neon-grid"
+    static let classicID = "classic"
+    /// Older ids that map to current ones.
+    static let aliases = ["market-crate": classicID]
     /// Built-in art: the collision circle spans 1/1.7 of the image width.
     static let defaultCircleFraction = Double(1 / FruitArt.canvasHalfExtent)
 
-    private(set) var themes: [ThemePack] = [.marketCrate]
-    private(set) var active: ThemePack = .marketCrate
+    private(set) var themes: [ThemePack] = [.classic]
+    private(set) var active: ThemePack = .classic
     /// Increments whenever the active theme (or its files) changes.
     private(set) var generation = 0
 
@@ -180,7 +184,9 @@ final class ThemeManager {
     // MARK: Discovery
 
     func discover() {
-        var found: [ThemePack] = [.marketCrate]
+        // Order shown in Settings: the default first, then Classic, other bundled, then user themes.
+        var bundled: [ThemePack] = []
+        var user: [ThemePack] = []
         let fm = FileManager.default
         for (folder, builtIn) in [(bundledFolder, true), (userFolder, false)] {
             guard let folder, let items = try? fm.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.isDirectoryKey]) else { continue }
@@ -188,17 +194,22 @@ final class ThemeManager {
                 var isDir: ObjCBool = false
                 guard fm.fileExists(atPath: url.path, isDirectory: &isDir), isDir.boolValue,
                       !url.lastPathComponent.hasPrefix(".") else { continue }
-                found.append(ThemePack(folder: url, isBuiltIn: builtIn))
+                let pack = ThemePack(folder: url, isBuiltIn: builtIn)
+                if builtIn { bundled.append(pack) } else { user.append(pack) }
             }
         }
-        themes = found
+        let defaults = bundled.filter { $0.id == ThemeManager.defaultID }
+        themes = defaults + [.classic] + bundled.filter { $0.id != ThemeManager.defaultID } + user
     }
 
-    /// Activates a theme by id (falls back to Market Crate). Re-reads files from disk.
+    /// Activates a theme by id (falls back to the default, then Classic). Re-reads files from disk.
     @discardableResult
     func activate(id: String) -> ThemePack {
         discover()
-        let pack = themes.first { $0.id == id } ?? .marketCrate
+        let id = ThemeManager.aliases[id] ?? id
+        let pack = themes.first { $0.id == id }
+            ?? themes.first { $0.id == ThemeManager.defaultID }
+            ?? .classic
         active = pack
         imageCache.removeAll()
         unreadableFiles.removeAll()
@@ -234,6 +245,9 @@ final class ThemeManager {
     private func applyDockIcon() {
         if let url = active.url(for: ThemeAsset.icon), let img = loadImage(url) {
             NSApp?.applicationIconImage = img
+        } else if active.id == ThemeManager.classicID {
+            // The bundle icon is Neon Grid's; Classic shows its own crate-label icon.
+            NSApp?.applicationIconImage = NSImage(cgImage: IconArt.icon(size: 512), size: NSSize(width: 512, height: 512))
         } else {
             NSApp?.applicationIconImage = nil // back to the bundle icon
         }
