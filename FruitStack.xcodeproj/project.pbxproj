@@ -6,6 +6,23 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXAggregateTarget section */
+		1A20C1506AFE44FC80A5AEBB /* FruitStack DMG */ = {
+			isa = PBXAggregateTarget;
+			buildConfigurationList = C9F104585EB377DD18C2A08D /* Build configuration list for PBXAggregateTarget "FruitStack DMG" */;
+			buildPhases = (
+				D90106A335A4FE73AA0034EA /* Build DMG installer */,
+			);
+			dependencies = (
+				3044D77D2F481F8A44CB1691 /* PBXTargetDependency */,
+			);
+			name = "FruitStack DMG";
+			packageProductDependencies = (
+			);
+			productName = "FruitStack DMG";
+		};
+/* End PBXAggregateTarget section */
+
 /* Begin PBXBuildFile section */
 		0BB74FBFAC99705A127E916C /* sfx_land.wav in Resources */ = {isa = PBXBuildFile; fileRef = 76B41054C609E130815C15A3 /* sfx_land.wav */; };
 		1272456C7234480C0ECB9AB4 /* FruitStackArt in Frameworks */ = {isa = PBXBuildFile; productRef = 84363D0F66F4B49635F354EB /* FruitStackArt */; };
@@ -63,6 +80,16 @@
 		FDBF27FCB3556AC260674464 /* config.json in Resources */ = {isa = PBXBuildFile; fileRef = 8B58F28936739BD8EB8B7EC4 /* config.json */; };
 		FDE0DAB784D4CB11653C3C13 /* sfx_merge_11.wav in Resources */ = {isa = PBXBuildFile; fileRef = C81C2F2EE8CA47F90D4A838E /* sfx_merge_11.wav */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		C33E7B9928CB69FACE5AD01B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = CAA8834BBD0481CF7B2195CD /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 07B08AA3DF80EE30EA27BE8C;
+			remoteInfo = FruitStack;
+		};
+/* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		0C84432B46B922CC0B6B2EFD /* sfx_merge_05.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = sfx_merge_05.wav; sourceTree = "<group>"; };
@@ -353,6 +380,7 @@
 			projectRoot = "";
 			targets = (
 				07B08AA3DF80EE30EA27BE8C /* FruitStack */,
+				1A20C1506AFE44FC80A5AEBB /* FruitStack DMG */,
 			);
 		};
 /* End PBXProject section */
@@ -404,6 +432,28 @@
 		};
 /* End PBXResourcesBuildPhase section */
 
+/* Begin PBXShellScriptBuildPhase section */
+		D90106A335A4FE73AA0034EA /* Build DMG installer */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Build DMG installer";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PROJECT_DIR}/Tools/dmg/make-dmg.sh\" \"${BUILT_PRODUCTS_DIR}/Fruit Stack.app\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
 		12BFC9F36B322018D63EF8C3 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
@@ -430,6 +480,14 @@
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		3044D77D2F481F8A44CB1691 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 07B08AA3DF80EE30EA27BE8C /* FruitStack */;
+			targetProxy = C33E7B9928CB69FACE5AD01B /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
 		00FAAC4325A0300FD4B55A63 /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -450,6 +508,13 @@
 				SDKROOT = macosx;
 			};
 			name = Debug;
+		};
+		1E33AFB58984A148B8B54184 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+			};
+			name = Release;
 		};
 		3A13F14C8598EF7055FB56EA /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -536,6 +601,13 @@
 			};
 			name = Release;
 		};
+		9ADDC4DE5E1399E7CDE2223D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+			};
+			name = Debug;
+		};
 		FA9991604FB683913191E4D1 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -602,6 +674,15 @@
 			buildConfigurations = (
 				3A13F14C8598EF7055FB56EA /* Debug */,
 				FA9991604FB683913191E4D1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		C9F104585EB377DD18C2A08D /* Build configuration list for PBXAggregateTarget "FruitStack DMG" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9ADDC4DE5E1399E7CDE2223D /* Debug */,
+				1E33AFB58984A148B8B54184 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

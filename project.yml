@@ -52,7 +52,27 @@ targets:
         CODE_SIGN_STYLE: Manual
         ENABLE_HARDENED_RUNTIME: NO
         GENERATE_INFOPLIST_FILE: NO
+aggregateTargets:
+  FruitStack DMG:
+    targets:
+      - FruitStack
+    settings:
+      base:
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+    buildScripts:
+      - name: Build DMG installer
+        basedOnDependencyAnalysis: false
+        script: |
+          "${PROJECT_DIR}/Tools/dmg/make-dmg.sh" "${BUILT_PRODUCTS_DIR}/Fruit Stack.app"
 schemes:
+  FruitStack DMG:
+    build:
+      targets:
+        FruitStack DMG: all
+    run:
+      config: Release
+    archive:
+      config: Release
   FruitStack:
     build:
       targets:

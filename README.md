@@ -19,6 +19,25 @@ open "build/DerivedData/Build/Products/Release/Fruit Stack.app"
 
 If `xcodebuild` complains that the active developer directory is the Command Line Tools, prefix commands with `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`.
 
+## Installer (DMG)
+
+The **FruitStack DMG** scheme builds a Release app and wraps it in a disk image. Opening the image shows a styled installer window: the app and an Applications shortcut sit on glowing pads with an arrow between them, above the instruction "Drag Fruit Stack onto Applications to install".
+
+```sh
+# In Xcode: choose the "FruitStack DMG" scheme and Build (⌘B). Or from the command line:
+xcodebuild -project FruitStack.xcodeproj -scheme "FruitStack DMG" -configuration Release \
+  -derivedDataPath build/DerivedData build
+# -> build/dmg/Fruit Stack 1.0.dmg
+
+# Or package an app you already built:
+Tools/dmg/make-dmg.sh "build/DerivedData/Build/Products/Release/Fruit Stack.app"
+```
+
+- The window layout (size, icon positions, hidden toolbar and sidebar, Retina background) is written directly into the image by [dmgbuild](https://github.com/dmgbuild/dmgbuild), so building needs no Finder scripting or permissions. On first run the script sets dmgbuild up in `Tools/dmg/.venv`, which needs internet access once.
+- Layout lives in `Tools/dmg/settings.py`. The background art is `Tools/dmg/background.tiff` (1x + 2x); rebuild it with `Tools/dmg/make-background.sh`.
+- Icon labels sit on mid-tone plates, so Finder's label text reads in both Light and Dark mode.
+- **Distribution:** without signing, the app keeps Xcode's ad-hoc signature. It runs on the Mac that built it, but other Macs block it after download. To sign and notarize, set `SIGN_IDENTITY="Developer ID Application: …"` and optionally `NOTARY_PROFILE=<notarytool keychain profile>` before running the script or the scheme. This needs an Apple Developer account, and the signing path hasn't been exercised yet.
+
 ## How to play
 
 1. **Drop.** Aim the fruit above the crate and drop it.
@@ -129,6 +148,7 @@ FruitStack/                         macOS app
   Resources/Themes/neon-grid/       The bundled Neon Grid theme (plain files)
 Tools/
   test.sh                           Runs the headless test suite
+  dmg/                              Installer: make-dmg.sh, settings.py, background art
   shot.sh                           Launches the Debug build in a given state and screenshots it
   audio/synth.py                    Offline synthesizer that renders all music and SFX
 ```

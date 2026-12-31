@@ -27,11 +27,11 @@ public enum Draw {
         return ctx.makeImage()!
     }
 
-    static func circle(_ c: CGPoint, _ r: CGFloat) -> CGPath {
+    public static func circle(_ c: CGPoint, _ r: CGFloat) -> CGPath {
         CGPath(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r), transform: nil)
     }
 
-    static func ellipse(_ c: CGPoint, _ rx: CGFloat, _ ry: CGFloat, rotation: CGFloat = 0) -> CGPath {
+    public static func ellipse(_ c: CGPoint, _ rx: CGFloat, _ ry: CGFloat, rotation: CGFloat = 0) -> CGPath {
         var t = CGAffineTransform(translationX: c.x, y: c.y).rotated(by: rotation)
         return CGPath(ellipseIn: CGRect(x: -rx, y: -ry, width: 2 * rx, height: 2 * ry), transform: &t)
     }
@@ -122,7 +122,7 @@ public enum Draw {
         ctx.strokePath()
     }
 
-    static func line(_ pts: [CGPoint]) -> CGPath {
+    public static func line(_ pts: [CGPoint]) -> CGPath {
         let p = CGMutablePath()
         p.addLines(between: pts)
         return p
