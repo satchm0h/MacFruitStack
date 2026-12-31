@@ -60,3 +60,15 @@ fastlane/report.xml
 fastlane/Preview.html
 fastlane/screenshots/**/*.png
 fastlane/test_output
+
+# Fruit Stack audio tooling
+Tools/audio/.venv/
+Tools/audio/build/
+__pycache__/
+
+# Build output
+.build/
+build/
+DerivedData/
+.swiftpm/
+.DS_Store
