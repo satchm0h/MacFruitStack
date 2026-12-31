@@ -63,4 +63,17 @@ if [ -n "${SIGN_IDENTITY:-}" ]; then
         xcrun stapler staple "$OUT"
     fi
 fi
+# Give the .dmg file itself the game icon (last, so signing/stapling can't drop it).
+# Stored as a Finder custom icon: kept on this Mac, in zip archives and AirDrop, but most
+# web downloads strip it (the mounted volume still shows the icon via .VolumeIcon.icns).
+osascript -l JavaScript - "$ICON" "$OUT" <<'JXA'
+ObjC.import('AppKit');
+function run(argv) {
+    const image = $.NSImage.alloc.initWithContentsOfFile(argv[0]);
+    if (image.isNil()) throw new Error('could not load icon ' + argv[0]);
+    if (!$.NSWorkspace.sharedWorkspace.setIconForFileOptions(image, argv[1], 0)) throw new Error('could not set icon');
+    // The image is rebuilt at the same path each time; make Finder refresh its cached icon.
+    $.NSWorkspace.sharedWorkspace.noteFileSystemChanged(argv[1]);
+}
+JXA
 echo "Created $OUT"

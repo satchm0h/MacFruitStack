@@ -36,6 +36,7 @@ Tools/dmg/make-dmg.sh "build/DerivedData/Build/Products/Release/Fruit Stack.app"
 - The window layout (size, icon positions, hidden toolbar and sidebar, Retina background) is written directly into the image by [dmgbuild](https://github.com/dmgbuild/dmgbuild), so building needs no Finder scripting or permissions. On first run the script sets dmgbuild up in `Tools/dmg/.venv`, which needs internet access once.
 - Layout lives in `Tools/dmg/settings.py`. The background art is `Tools/dmg/background.tiff` (1x + 2x); rebuild it with `Tools/dmg/make-background.sh`.
 - Icon labels sit on mid-tone plates, so Finder's label text reads in both Light and Dark mode.
+- The `.dmg` file shows the game icon, and so does the mounted volume. The file's icon is a Finder custom icon: it survives zip archives and AirDrop, but most web downloads strip it. Once mounted, the volume still shows the game icon.
 - **Distribution:** without signing, the app keeps Xcode's ad-hoc signature. It runs on the Mac that built it, but other Macs block it after download. To sign and notarize, set `SIGN_IDENTITY="Developer ID Application: …"` and optionally `NOTARY_PROFILE=<notarytool keychain profile>` before running the script or the scheme. This needs an Apple Developer account, and the signing path hasn't been exercised yet.
 
 ## How to play
