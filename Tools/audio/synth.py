@@ -477,11 +477,14 @@ def sfx_drop():
 
 def sfx_land():
     dur = 0.21
-    modes = [(98, 1.0, 0.17), (163, 0.62, 0.12), (247, 0.45, 0.085),
-             (372, 0.3, 0.06), (605, 0.18, 0.04), (1040, 0.08, 0.025)]
+    # Low thud plus a mid-range box "knock": laptop speakers can't reproduce
+    # much below ~250 Hz, so the knock carries the landing on small speakers.
+    modes = [(98, 0.35, 0.15), (163, 0.32, 0.11), (247, 0.5, 0.085),
+             (372, 0.7, 0.06), (605, 0.55, 0.045), (1040, 0.25, 0.028)]
     out = modal(dur, modes, attack=0.0015, glide=(1.25, 0.018))
-    add_at(out, noise_burst(dur, 80, 1500, 0.009, seed=41, attack=0.0006) * 0.45, 0)
-    add_at(out, wood_tick(720, dur, t60=0.045, seed=42, bright=0.4) * 0.22, 0)
+    add_at(out, noise_burst(dur, 250, 2200, 0.008, seed=41, attack=0.0006) * 0.5, 0)
+    add_at(out, wood_tick(720, dur, t60=0.05, seed=42, bright=0.5) * 0.55, 0)
+    add_at(out, wood_tick(1180, dur, t60=0.03, seed=43, bright=0.4) * 0.25, nsamp(0.002))
     out = add_room(out, 0.1)
     return finish_sfx("sfx_land", out, dur, fade_out=0.05)
 
@@ -523,7 +526,9 @@ def sfx_watermelon_pair():
     rng = np.random.default_rng(1234)
     # deep round boom
     boom = modal(dur, [(58, 1.0, 0.4), (116, 0.3, 0.2)], attack=0.003, glide=(2.0, 0.03))
-    add_at(out, boom * 0.75, 0)
+    # Kept moderate: a dominant sub boom would set the peak and push the audible
+    # splash down on laptop speakers.
+    add_at(out, boom * 0.4, 0)
 
     # big juicy splash, cutoff falling over time
     def splash_mag(t, f):
@@ -532,14 +537,14 @@ def sfx_watermelon_pair():
         return env * _lp(f, fc, 2) * _hp(f, 150, 1)
 
     sp = shaped_noise(dur, splash_mag, seed=1235)
-    add_at(out, sp / (np.max(np.abs(sp)) + 1e-12) * 0.6, 0)
+    add_at(out, sp / (np.max(np.abs(sp)) + 1e-12) * 0.75, 0)
     # gurgle: cluster of droplets
     for k in range(14):
         tt = rng.uniform(0.0, 0.28) ** 1.3
         f0 = rng.uniform(280, 950)
         d = droplet(f0, f0 * rng.uniform(1.4, 1.9), rng.uniform(0.015, 0.04),
                     rng.uniform(0.05, 0.12), 0.2)
-        add_at(out, d * rng.uniform(0.12, 0.28), nsamp(tt))
+        add_at(out, d * rng.uniform(0.16, 0.34), nsamp(tt))
     # scattering seed ticks, thinning out
     for k in range(30):
         tt = 0.06 + rng.exponential(0.22)

@@ -388,7 +388,7 @@ final class GameScene: SKScene {
             case .heldReady:
                 popHeld()
             case .dropped:
-                audio?.play("sfx_drop", volume: 0.7, maxConcurrent: 2)
+                audio?.play("sfx_drop", volume: 0.45, maxConcurrent: 2)
             case let .impact(id, other, strength, normal):
                 if !reducedMotion {
                     fruitNodes[id]?.squash(strength: strength, normal: normal)
