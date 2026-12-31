@@ -1,25 +1,45 @@
 # Fruit Stack
 
-A native macOS fruit-merging physics puzzle. Drop fruit into a wooden crate; two of the same fruit merge into the next one up the ladder. Don't let the crate overflow.
+A native macOS fruit-merging physics puzzle. Drop fruit into a wooden crate, and two of the same fruit merge into the next one up the ladder. Don't let the crate overflow.
 
-All art, audio and the title are original. The look is a vintage printed fruit-crate label ("Market Crate").
+The title, art and audio are all original. The look is a vintage printed fruit-crate label ("Market Crate"): flat inks, plum outlines, slight ink misregistration and paper grain.
 
 ## Build and run
 
-Requires Xcode 16+ and macOS 14+. The Xcode project is generated from `project.yml` with [XcodeGen](https://github.com/yonaskolb/XcodeGen). The generated project is committed, so you only need XcodeGen after changing `project.yml`.
+Deploys to macOS 14 or later. It was built and tested with Xcode 27.3. The Xcode project is generated from `project.yml` with [XcodeGen](https://github.com/yonaskolb/XcodeGen) and committed, so you only need XcodeGen (`xcodegen generate`) after editing `project.yml` or adding files.
 
 ```sh
 open FruitStack.xcodeproj           # then Run (⌘R)
+
 # or from the command line:
-xcodebuild -project FruitStack.xcodeproj -scheme FruitStack -configuration Release -derivedDataPath build/DerivedData build
+xcodebuild -project FruitStack.xcodeproj -scheme FruitStack -configuration Release \
+  -derivedDataPath build/DerivedData build
 open "build/DerivedData/Build/Products/Release/Fruit Stack.app"
 ```
 
-Run the headless acceptance tests:
+If `xcodebuild` complains that the active developer directory is the Command Line Tools, prefix commands with `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`.
 
-```sh
-Tools/test.sh
-```
+## How to play
+
+1. **Drop.** Aim the fruit above the crate and drop it.
+2. **Match.** Two touching fruit of the same kind merge into the next fruit, and you score points for each merge.
+3. **Don't overflow.** If a fruit that has landed stays above the dashed line for a full second, the crate is full and the game ends.
+
+Only the five smallest fruit are ever handed to you. Everything else comes from merging, all the way up to the watermelon. Two watermelons that touch clear each other.
+
+| Tier | Fruit | Merge points |
+|---:|---|---:|
+| 1 | Cherry | 1 |
+| 2 | Strawberry | 3 |
+| 3 | Grapes | 6 |
+| 4 | Dekopon | 10 |
+| 5 | Persimmon | 15 |
+| 6 | Apple | 21 |
+| 7 | Pear | 28 |
+| 8 | Peach | 36 |
+| 9 | Pineapple | 45 |
+| 10 | Melon | 55 |
+| 11 | Watermelon | 66 (two clear each other) |
 
 ## Controls
 
@@ -31,33 +51,126 @@ Tools/test.sh
 | Pause | Pause button | Esc or P |
 | Menus | Click | ↑ ↓ to choose, ← → to adjust, Return to select, Esc to go back |
 
-The game pauses itself when the window loses focus.
+The game pauses itself when the window loses focus or the Mac goes to sleep.
 
-## Layout
+## Features
+
+- **Physics:** custom circle physics on a fixed 1/60 s step with 4 sub-steps. Fruit can't tunnel through walls, a settled pile goes to sleep without jitter, and fruit wakes when its support disappears. Rendering interpolates between physics steps, so motion stays smooth at any refresh rate, including 120 Hz.
+- **Screens:** title, how to play (shown on first launch), pause, game over, settings, high scores and confirmation dialogs.
+- **Layout:** in a wide window the panels sit beside the crate, and in a tall one they move to the top and bottom. The crate is never covered during play.
+- **Motion:** pop-in for the held fruit, a landing squash scaled to the impact, merges that pull together and pop, juice drops, rising score numbers, confetti and a banner for the first watermelon, a seed burst when two watermelons clear, a pulsing overflow line, and a game-over fade that leaves the fruit responsible at full color.
+- **Audio:** merge sounds rise in pitch with tier, chain reactions step up a scale, landing volume follows impact strength (with a voice limit), and the music track loops seamlessly.
+- **Accessibility:** reduced motion (it also follows the system setting on first launch), optional fruit symbols so fruit is never identified by color alone, a guide-line toggle, and no flashing faster than 1.5 Hz.
+- **Saving:** an unfinished game (Continue on the title screen), the top 10 scores, lifetime stats and settings.
+- **Save Picture:** saves a PNG of the final pile from the game-over screen.
+
+## Project layout
 
 ```text
-Packages/FruitStackCore   Rules + physics. No UI dependencies; runs headless (swift test).
-Packages/FruitStackArt    Core Graphics vector art: fruit, symbols, crate, background, icon.
-                          `swift run -c release art-export sheet|scene|fruits|icon <out>`
-FruitStack/               macOS app: SpriteKit scene, SwiftUI HUD/menus, audio, storage.
-FruitStack/Resources/config.json   Every tunable (sizes, scores, physics, timers).
-Tools/audio/synth.py      Offline synthesizer that renders all music and SFX.
-Tools/shot.sh             Launches the debug build in a given state and screenshots it.
+project.yml                         XcodeGen spec (app target + local packages)
+Packages/FruitStackCore/            Rules and physics. No UI dependencies; runs headless.
+  Sources/.../Config.swift          Fruit ladder and every tunable, with JSON overrides
+  Sources/.../PhysicsWorld.swift    Sub-stepped sequential-impulse circle solver
+  Sources/.../Game.swift            Dropping, merging, scoring, overflow, save snapshots
+  Tests/                            Acceptance, engine and stability tests
+Packages/FruitStackArt/             Core Graphics vector art (fruit, symbols, crate, icon)
+  Sources/ArtExport/                `art-export` CLI for previews and icon PNGs
+FruitStack/                         macOS app
+  App/                              App entry, AppModel state machine, debug driver
+  Game/                             SpriteKit scene, fruit nodes, input, texture cache
+  UI/                               SwiftUI theme, components, HUD and screens
+  Audio/                            AVAudioEngine sound effects and music
+  Storage/                          Versioned JSON persistence
+  Resources/                        config.json, fonts, audio, app icon
+Tools/
+  test.sh                           Runs the headless test suite
+  shot.sh                           Launches the Debug build in a given state and screenshots it
+  audio/synth.py                    Offline synthesizer that renders all music and SFX
 ```
 
-### Tuning
+The layers are separate on purpose. Rules and physics know nothing about display, input, audio or storage, so any of those can be replaced.
 
-Edit `FruitStack/Resources/config.json`. Missing keys fall back to defaults, and an invalid file falls back entirely (for example, one that breaks the rule that every merge frees space).
+## Testing
 
-### Debug launch arguments (Debug builds only)
+```sh
+Tools/test.sh
+```
 
-`-FSStore <dir>` (scratch save folder), `-FSMute YES`, `-FSDemo <seconds>` (bot drops fruit), `-FSFill <n>` (pre-fill the crate), `-FSShow pause|settings|highscores|howto|gameover|confirm`, `-FSShowAfter <s>`, `-FSSize WxH`, `-FSSymbols YES`.
+This runs 25 tests in release mode (about 12 s):
+
+- **Acceptance tests** from the requirements: drop distribution, merges, tie-breaking, watermelon pairs, scoring totals, overflow timing and reset, escape, merging in a corner, waking a resting fruit, pausing, save and reload, and a 60-second settled pile with no jitter or drift.
+- **Engine tests:** determinism from a seed, fast fruit not tunnelling, the drop input buffer, aim clamping, config loading and an 80-fruit performance budget.
+- **Stability test:** 16 complete bot games, checking that no fruit is ever launched out of the pile.
+
+### Visual checks
+
+Debug builds accept launch arguments that put the app into a given state. `Tools/shot.sh` uses them to launch the app, wait, and capture its window:
+
+```sh
+Tools/shot.sh /tmp/shot.png 6 -FSFill 45                    # crate pre-filled with 45 drops
+Tools/shot.sh /tmp/go.png 14 -FSShow gameover -FSShowAfter 1 # forced game over
+Tools/shot.sh /tmp/tall.png 6 -FSFill 30 -FSSize 820x1000    # tall layout
+KEEP=1 Tools/shot.sh /tmp/hs.png 4 -FSShow highscores        # reuse the last scratch store
+```
+
+`shot.sh` always passes `-FSStore /tmp/fs-store -FSMute YES`, so test runs never touch your real saved data and stay silent. On first run it compiles `Tools/winid.swift`, a small window-ID lookup helper.
+
+| Argument | Effect |
+|---|---|
+| `-FSStore <dir>` | Use a scratch save folder and write live state to `/tmp/fs-state.txt` |
+| `-FSMute YES` | Silence music and sound effects |
+| `-FSDemo <seconds>` | Start a game and let a bot drop fruit at this interval |
+| `-FSFill <n>` | Fast-forward a new game through `n` bot drops |
+| `-FSShow <screen>` | Show `pause`, `settings`, `highscores`, `howto`, `title`, `gameover` or `confirm` |
+| `-FSShowAfter <s>` | Delay before `-FSShow` (default 3 s) |
+| `-FSScenario <name>` | `melons` (makes a watermelon) or `watermelons` (clears a pair) |
+| `-FSSize WxH` | Resize the window |
+| `-FSSymbols YES` | Turn on fruit symbols |
+
+A capture can come back stale if the window is covered by another app or the main thread is busy. Check `/tmp/fs-state.txt` to confirm what state the app is really in.
+
+## Tuning
+
+Every tunable value is in `FruitStack/Resources/config.json`: fruit sizes, points, drop weights, gravity, bounciness, friction, solver settings, the drop delay, the merge delay and the overflow time. Missing keys fall back to defaults. A file that can't be parsed, or that breaks the rule that every merge frees space, is ignored entirely.
+
+To change the feel:
+
+- If fruit behaves like rubber balls, lower `physics.restitution`.
+- If piles lock in place, lower `physics.friction`.
+- If the game feels too slow or too fast, change `physics.gravity`.
+
+## Regenerating assets
+
+```sh
+# Audio (needs numpy; the script's README explains the venv setup)
+Tools/audio/.venv/bin/python Tools/audio/synth.py
+
+# Art previews and app icon
+cd Packages/FruitStackArt
+swift run -c release art-export sheet /tmp/sheet.png    # all fruit: normal, symbols, silhouette, outline
+swift run -c release art-export scene /tmp/scene.png    # crate preview with a pile
+swift run -c release art-export icon /tmp/icon          # icon PNGs for the asset catalog
+```
 
 ## Saved data
 
-`~/Library/Application Support/FruitStack/` holds `settings.json`, `scores.json` (top 10), `stats.json` and `game.json` (an unfinished game). Each file carries a version number. Damaged files are set aside as `*.bad` and defaults are used.
+`~/Library/Application Support/FruitStack/` holds `settings.json`, `scores.json` (top 10), `stats.json` and `game.json` (an unfinished game). Each file carries a version number so later releases can migrate it. A damaged file is set aside as `*.bad` and defaults are used.
+
+## Status
+
+The first full build is playable, with every required screen and feature from the requirements in place.
+
+Still to do:
+
+- Playtest and tune the physics feel. It hasn't been hand-played yet.
+- Listen to and check the synthesized audio.
+- Key remapping (X-7) and game-controller support.
+- A color-blindness simulation pass (X-2). The grayscale check with symbols on passes.
+- Optional modes: daily challenge, timed mode and an online leaderboard.
+
+Known quirk: the first game you finish always shows "New Record".
 
 ## Credits
 
 - Fonts: Lilita One and Nunito, SIL Open Font License (see `FruitStack/Resources/Fonts`).
-- Music and sound effects: synthesized by `Tools/audio/synth.py` for this project.
+- Music and sound effects: synthesized for this project by `Tools/audio/synth.py`.
