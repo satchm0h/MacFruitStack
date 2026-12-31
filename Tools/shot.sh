@@ -6,7 +6,7 @@ OUT=$1; WAIT=$2; shift 2
 APP="build/DerivedData/Build/Products/Debug/Fruit Stack.app"
 pkill -x "Fruit Stack" 2>/dev/null || true
 sleep 0.5
-rm -rf /tmp/fs-store
+[ -z "$KEEP" ] && rm -rf /tmp/fs-store
 open -n "$APP" --args -FSStore /tmp/fs-store -FSMute YES "$@"
 sleep "$WAIT"
 WID=$(/tmp/winid | awk '$5>200{print $1; exit}')

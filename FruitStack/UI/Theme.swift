@@ -83,12 +83,12 @@ struct GameLayout: Equatable {
             left = CGRect(x: margin, y: margin + 30, width: max(150, world.minX - 2 * margin), height: size.height - 2 * margin - 30)
             right = CGRect(x: world.maxX + margin, y: margin + 30, width: max(150, size.width - world.maxX - 2 * margin), height: size.height - 2 * margin - 30)
         } else {
-            let topH: CGFloat = 132, bottomH: CGFloat = 104
+            let topH: CGFloat = 158, bottomH: CGFloat = 104
             ppu = min((size.width - 2 * margin) / ww, (size.height - topH - bottomH - 2 * margin) / wh)
             ppu = max(2, ppu)
             let w = ww * ppu, h = wh * ppu
             world = CGRect(x: (size.width - w) / 2, y: topH + margin, width: w, height: h)
-            left = CGRect(x: margin, y: margin, width: size.width - 2 * margin, height: topH - margin)
+            left = CGRect(x: margin + 70, y: margin + 14, width: size.width - 2 * margin - 70, height: topH - margin - 14)
             right = CGRect(x: margin, y: world.maxY, width: size.width - 2 * margin, height: max(60, size.height - world.maxY - margin))
         }
         return GameLayout(size: size, wide: wide, ppu: ppu, worldRect: world, leftPanel: left, rightPanel: right)

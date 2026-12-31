@@ -188,7 +188,7 @@ struct SettingsScreen: View {
             PaperCard(tilt: 0.6, padding: 28) {
                 VStack(spacing: 18) {
                     OutlinedText(text: "Settings", size: 42, width: 2.2)
-                    MenuList(model: model, minWidth: 200, spacing: 8, fontSize: 18)
+                    MenuList(model: model, overlayLayer: true, minWidth: 200, spacing: 8, fontSize: 18)
                     Text("Arrow keys to choose and adjust, Return to select, Esc to go back.")
                         .font(Theme.body(12, .bold)).foregroundStyle(Theme.plum.opacity(0.55))
                 }
@@ -214,7 +214,7 @@ struct ConfirmScreen: View {
                 VStack(spacing: 16) {
                     OutlinedText(text: title, size: 36, width: 2, shadow: Theme.danger)
                     Text(msg).font(Theme.body(16, .bold)).foregroundStyle(Theme.plum).multilineTextAlignment(.center)
-                    MenuList(model: model, minWidth: 200, spacing: 12, fontSize: 20)
+                    MenuList(model: model, overlayLayer: true, minWidth: 200, spacing: 12, fontSize: 20)
                 }
                 .frame(width: 320)
             }
@@ -254,7 +254,7 @@ struct HighScoresScreen: View {
                         }
                     }
                     StatsGrid(stats: model.stats)
-                    MenuList(model: model, minWidth: 180, fontSize: 19)
+                    MenuList(model: model, overlayLayer: true, minWidth: 180, fontSize: 19)
                 }
                 .frame(width: 440)
             }
@@ -298,7 +298,7 @@ struct HowToPlayScreen: View {
                         Step(n: 2, title: "Match", text: "Two of the same fruit merge into the next, bigger fruit.") { MatchPicture() }
                         Step(n: 3, title: "Don't overflow", text: "If fruit stays above the line for a second, the crate is full.") { OverflowPicture() }
                     }
-                    MenuList(model: model, minWidth: 200, fontSize: 20)
+                    MenuList(model: model, overlayLayer: true, minWidth: 200, fontSize: 20)
                     Text("Esc pauses · Right-click or Esc cancels a click-drop")
                         .font(Theme.body(12, .bold)).foregroundStyle(Theme.plum.opacity(0.55))
                 }

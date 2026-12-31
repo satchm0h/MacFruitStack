@@ -23,6 +23,23 @@ enum DebugDriver {
             model.audio.musicVolume = 0
             model.audio.sfxVolume = 0
         }
+        if d.string(forKey: "FSStore") != nil { Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { _ in
+            MainActor.assumeIsolated {
+                let line = "screen=\(model.screen) overlay=\(String(describing: model.overlay)) score=\(model.hud.score) best=\(model.hud.best) result=\(String(describing: model.result?.score)) active=\(NSApp.isActive) visible=\(NSApp.windows.first?.occlusionState.contains(.visible) ?? false)\n"
+                try? line.write(toFile: "/tmp/fs-state.txt", atomically: true, encoding: .utf8)
+            }
+        } }
+        if let sz = d.string(forKey: "FSSize") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                let parts = sz.split(separator: "x").compactMap { Double($0) }
+                guard parts.count == 2, let w = NSApp.windows.first(where: { $0.frame.width > 300 && $0.frame.height > 300 }) else { return }
+                var f = w.frame
+                f.origin.y += f.height - parts[1]
+                f.size = NSSize(width: parts[0], height: parts[1])
+                w.setFrame(f, display: true)
+            }
+        }
+        if d.bool(forKey: "FSSymbols") { model.settings.showSymbols = true }
         guard demo > 0 || show != nil || fill > 0 else { return }
         model.overlay = nil
         if demo > 0 || fill > 0 || ["pause", "gameover"].contains(show ?? "") {

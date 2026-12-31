@@ -111,17 +111,20 @@ struct LabelButtonStyle: ButtonStyle {
 /// Renders a list of `MenuItem`s with mouse and keyboard selection.
 struct MenuList: View {
     @ObservedObject var model: AppModel
+    /// Overlay menus (settings, confirm…) vs. the base screen's menu.
+    var overlayLayer = false
     var minWidth: CGFloat = 230
     var spacing: CGFloat = 14
     var fontSize: CGFloat = 22
 
     var body: some View {
-        let items = model.menuItems
+        let items = overlayLayer ? model.overlayMenuItems : model.screenMenuItems
+        let active = overlayLayer == (model.overlay != nil)
         VStack(spacing: spacing) {
             ForEach(Array(items.enumerated()), id: \.element.id) { i, item in
-                row(item, index: i, selected: model.keyboardNav && model.selection == i)
+                row(item, index: i, selected: active && model.keyboardNav && model.selection == i)
                     .onHover { inside in
-                        if inside {
+                        if inside && active {
                             model.keyboardNav = false
                             model.selection = i
                         }
@@ -130,12 +133,14 @@ struct MenuList: View {
         }
     }
 
+    private var active: Bool { overlayLayer == (model.overlay != nil) }
+
     @ViewBuilder
     private func row(_ item: MenuItem, index: Int, selected: Bool) -> some View {
         switch item.kind {
         case .button:
-            Button(item.title) { model.activate(index) }
-                .buttonStyle(LabelButtonStyle(primary: item.primary, destructive: item.destructive, selected: selected || (!model.keyboardNav && false), minWidth: minWidth, fontSize: fontSize))
+            Button(item.title) { if active { model.activate(index) } }
+                .buttonStyle(LabelButtonStyle(primary: item.primary, destructive: item.destructive, selected: selected, minWidth: minWidth, fontSize: fontSize))
         case let .toggle(get, set):
             SettingRow(title: item.title, selected: selected) {
                 PaperToggle(isOn: Binding(get: get, set: { set($0); model.objectWillChange.send() }))

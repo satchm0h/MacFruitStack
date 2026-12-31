@@ -197,7 +197,8 @@ final class AppModel: ObservableObject, GameSceneDelegate {
     }
 
     func pause() {
-        guard screen == .playing else { return }
+        // A finished game is showing its game-over fade; nothing to pause (S-9 edge case).
+        guard screen == .playing, game?.state == .playing else { return }
         scene.running = false
         scene.input.reset()
         screen = .paused
@@ -353,7 +354,10 @@ final class AppModel: ObservableObject, GameSceneDelegate {
 
     // MARK: Menus
 
-    var menuItems: [MenuItem] {
+    /// Items of the active menu layer (overlay if present, else the screen).
+    var menuItems: [MenuItem] { overlay != nil ? overlayMenuItems : screenMenuItems }
+
+    var overlayMenuItems: [MenuItem] {
         if let overlay {
             switch overlay {
             case .howToPlay:
@@ -377,6 +381,10 @@ final class AppModel: ObservableObject, GameSceneDelegate {
                 ]
             }
         }
+        return []
+    }
+
+    var screenMenuItems: [MenuItem] {
         switch screen {
         case .title:
             var items: [MenuItem] = []

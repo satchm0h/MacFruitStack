@@ -7,8 +7,10 @@ struct HUDView: View {
 
     var body: some View {
         let l = model.layout
+        let showLeft = model.screen != .gameOver
         ZStack(alignment: .topLeading) {
             if l.wide {
+                if showLeft {
                 VStack(alignment: .center, spacing: 26) {
                     ScoreCard(hud: model.hud)
                     NextTag(tier: model.hud.nextTier, showSymbol: model.settings.showSymbols)
@@ -17,6 +19,8 @@ struct HUDView: View {
                 }
                 .frame(width: min(230, l.leftPanel.width), height: l.leftPanel.height, alignment: .top)
                 .position(x: l.leftPanel.midX, y: l.leftPanel.midY)
+                .transition(.opacity)
+                }
 
                 VStack(spacing: 10) {
                     LabelHeading(text: "Fruit Ladder", size: 16)
@@ -24,16 +28,17 @@ struct HUDView: View {
                 }
                 .frame(width: l.rightPanel.width, height: l.rightPanel.height, alignment: .top)
                 .position(x: l.rightPanel.midX, y: l.rightPanel.midY)
-            } else {
+            } else if showLeft {
                 HStack(alignment: .top, spacing: 18) {
-                    ScoreCard(hud: model.hud, compact: true)
+                    ScoreCard(hud: model.hud, compact: true).fixedSize()
                     Spacer()
                     NextTag(tier: model.hud.nextTier, showSymbol: model.settings.showSymbols, compact: true)
                     PauseButton(model: model)
                 }
                 .frame(width: l.leftPanel.width, height: l.leftPanel.height, alignment: .top)
                 .position(x: l.leftPanel.midX, y: l.leftPanel.midY)
-
+            }
+            if !l.wide {
                 LadderView(discovered: model.hud.discovered, vertical: false, length: min(l.rightPanel.width, 700), showSymbols: model.settings.showSymbols)
                     .frame(width: l.rightPanel.width, height: l.rightPanel.height)
                     .position(x: l.rightPanel.midX, y: l.rightPanel.midY)
