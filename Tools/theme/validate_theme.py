@@ -28,7 +28,7 @@ TOP_KEYS = {"name", "author", "description", "version", "fruitCircleFraction", "
             "blend", "fonts", "colors", "fruits", "images"}
 DEFAULT_COLORS = {
     "ink": "#3B2230", "background": "#FBF1DC", "card": "#FFF8EA", "onBackground": "#3B2230",
-    "wood": "#C98F56", "woodDark": "#A46F3E", "woodLight": "#DDAA72", "interior": "#F3DFBC",
+    "wood": "#C98F56", "woodDark": "#96622F", "woodLight": "#DDAA72", "interior": "#F3DFBC",
     "accent": "#1F7A78", "accentLight": "#5FA8A3", "accentText": "#FFF3D6", "danger": "#D62839",
     "leaf": "#3F8F3F", "leafLight": "#7DB955", "leafOlive": "#6E7D2C", "stem": "#6B4A2B",
     "cream": "#FFF3D6", "tag": "#E9B53C", "tagText": "#3B2230", "awningRed": "#D9644A",
@@ -39,6 +39,7 @@ DEFAULT_COLORS = {
 CONTRAST_PAIRS = [
     ("ink", "card", "text on menu cards and labels"),
     ("ink", "interior", "text on stat cells and sliders"),
+    ("woodDark", "card", "secondary labels on cards (Best, Biggest fruit, stats)"),
     ("accentText", "accent", "text on primary buttons"),
     ("tagText", "tag", "text on the 'next fruit' price tag"),
     ("onBackground", "background", "text drawn straight on the background"),

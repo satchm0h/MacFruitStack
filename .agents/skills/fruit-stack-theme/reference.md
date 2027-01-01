@@ -122,12 +122,13 @@ Colors are `"#RRGGBB"` or `"#RRGGBBAA"`. Classic defaults are in brackets.
 | `danger` [#D62839] | Overflow warning, record stamp, destructive buttons |
 | `cream` [#FFF3D6] | Text on `danger` badges and ribbons, and the symbol disc |
 | `tag` / `tagText` [#E9B53C / #3B2230] | "Next fruit" price tag and its text |
+| `woodDark` [#96622F] | Secondary labels on cards (Best, Biggest fruit, stat captions), and Classic crate shading |
 | `titleFill` / `titleOutline` / `titleShadow` [#FFF3D6 / #3B2230 / #1F7A78] | Big outlined titles and score pop-ups |
 | `line` [#3B22304D] | Overflow line when calm |
 | `guide` [#3B223080] | Aim guide dots |
-| `wood`, `woodDark`, `woodLight`, `leaf`, `leafLight`, `leafOlive`, `stem`, `awningRed`, `hill` | Colors of the built-in Classic art; they only matter for assets your theme doesn't replace |
+| `wood`, `woodLight`, `leaf`, `leafLight`, `leafOlive`, `stem`, `awningRed`, `hill` | Colors of the built-in Classic art; they only matter for assets your theme doesn't replace |
 
-The validator enforces 4.5:1 contrast for these pairs: ink/card, ink/interior,
+The validator enforces 4.5:1 contrast for these pairs: ink/card, ink/interior, woodDark/card,
 accentText/accent, tagText/tag, onBackground/background and cream/danger.
 
 ## Minimal examples

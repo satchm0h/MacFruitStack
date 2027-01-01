@@ -54,7 +54,10 @@ package.
   `Packages/FruitStackArt/Sources/FruitStackArt/NeonArt.swift` draws the art, and the
   `neon-theme` mode in `Sources/ArtExport/main.swift` writes the files.
   `FruitArt.image(tier:radius:outline:style:)` reuses the real fruit shapes (styles `.normal`,
-  `.neon`). That's a quick way to get correctly fitted fruit in a new style.
+  `.neon`, `.rotten`). That's a quick way to get correctly fitted fruit in a new style.
+  Dead Harvest (`ZombieArt.swift`, `art-export zombie-theme`) is a second worked example. It
+  passes colors through a filter via `Draw.colorMap`, then paints decay on top of each fruit's
+  body, clipped to its shape.
 - **Python + Pillow**, or any tool that writes PNG. Make a local venv; don't install globally.
 - **PDF** (vector) gives crisp art at every window size. PNG must follow the sizes in the reference.
 
@@ -79,7 +82,10 @@ Hard rules, which the validator enforces where it can:
 
 ### 4. Write `theme.json`
 
-Set `name`, `author` and `description`. Then set the `colors` for the UI roles (text on cards,
+Set `name`, `author` and `description`. If you bundle fonts, check that the body face has
+equal-width digits (or a tabular-figures feature), or the score will jitter as it changes. The
+validator can't check this. Measure the advance widths of 0–9 with Core Text, or pick a monospaced
+face. Then set the `colors` for the UI roles (text on cards,
 buttons, the price tag and the background all need **4.5:1 contrast**), `fonts`, per-fruit
 `fruits[].juiceColor` (and `name` if the fruit are renamed), and `blend`. For glowing art on a
 dark background, use `"add"` for `fruits` and `particles`. See the reference for every key.
@@ -117,6 +123,7 @@ Open each screenshot and check it critically:
 - Is all text readable, and does the title wrap badly?
 - Is the overflow line visible? Is the crate interior clear?
 - Is the game-over card legible over the dimmed pile?
+- Do decorations accidentally form faces? Two dark spots above a horizontal line read as a face.
 
 If a capture shows a stale or empty frame, the window was covered or still busy; retake it with
 a longer wait. `/tmp/fs-state.txt` reports what the app is really showing.

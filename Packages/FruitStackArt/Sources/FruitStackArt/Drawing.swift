@@ -65,6 +65,9 @@ public enum Draw {
 
     nonisolated(unsafe) static var neonInk: NeonInk?
 
+    /// When set, every fill and stroke color passes through this (rotten style recoloring).
+    nonisolated(unsafe) static var colorMap: ((RGB) -> RGB)?
+
     /// Brightened, saturated version of a color for laser lines.
     static func neonize(_ c: RGB, body: RGB) -> RGB {
         let mx = max(c.r, c.g, c.b), mn = min(c.r, c.g, c.b)
@@ -104,6 +107,7 @@ public enum Draw {
             glowStroke(ctx, path, neonize(c, body: n.body), width: n.width, glow: n.glow)
             return
         }
+        let c = colorMap?(c) ?? c
         ctx.addPath(path)
         ctx.setFillColor(c.cg)
         ctx.fillPath()
@@ -114,6 +118,7 @@ public enum Draw {
             glowStroke(ctx, path, neonize(c, body: n.body), width: max(n.width, w * 0.6), glow: n.glow)
             return
         }
+        let c = colorMap?(c) ?? c
         ctx.addPath(path)
         ctx.setStrokeColor(c.cg)
         ctx.setLineWidth(w)

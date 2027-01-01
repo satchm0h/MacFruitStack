@@ -1,0 +1,52 @@
+{
+  "name": "Dead Harvest",
+  "author": "Fruit Stack",
+  "description": "Rotting, stitched-up fruit in a rusted quarantine bin under a smog-choked, ruined skyline.",
+  "version": 1,
+  "fruitCircleFraction": 0.5882,
+  "tintParticles": true,
+  "blend": {
+    "fruits": "alpha",
+    "particles": "alpha",
+    "crateFront": "alpha",
+    "crateBack": "alpha"
+  },
+  "fonts": {
+    "files": ["Creepster.ttf", "CourierPrime-Regular.ttf", "CourierPrime-Bold.ttf"],
+    "display": "Creepster",
+    "body": "Courier Prime"
+  },
+  "colors": {
+    "ink": "#E6E1C5",
+    "background": "#14170F",
+    "card": "#1E2318",
+    "onBackground": "#D9D4B8",
+    "interior": "#2A3022",
+    "woodDark": "#C9A46A",
+    "accent": "#8DBE3F",
+    "accentLight": "#B5D97A",
+    "accentText": "#10130B",
+    "danger": "#E5534B",
+    "cream": "#10130B",
+    "tag": "#7A3E1C",
+    "tagText": "#F0E8CC",
+    "titleFill": "#E8E2C4",
+    "titleOutline": "#0E100A",
+    "titleShadow": "#8E1B14",
+    "line": "#D9D4B866",
+    "guide": "#8DBE3FAA"
+  },
+  "fruits": [
+    { "juiceColor": "#C2414A" },
+    { "juiceColor": "#D0573D" },
+    { "juiceColor": "#9A6FB8" },
+    { "juiceColor": "#D9A63C" },
+    { "juiceColor": "#D27A33" },
+    { "juiceColor": "#C9463A" },
+    { "juiceColor": "#B9CC52" },
+    { "juiceColor": "#D9928A" },
+    { "juiceColor": "#E0CB55" },
+    { "juiceColor": "#A8D17A" },
+    { "juiceColor": "#8CC152" }
+  ]
+}

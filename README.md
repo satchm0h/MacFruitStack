@@ -91,6 +91,7 @@ Themes replace the game's graphics without rebuilding the app. Choose one under 
 
 - **Neon Grid** (default): a dark synthwave night with a laser-line crate, every fruit drawn in glowing laser lines, additive glow, and Orbitron and Exo 2 fonts.
 - **Classic**: the printed fruit-crate label look ("Market Crate"), drawn in code at the exact screen size. Settings saved with the old `market-crate` id switch to it automatically.
+- **Dead Harvest**: zombie fruit (drained of color, bruised, moldy, worm-eaten and stitched up) in a rusted, hazard-striped quarantine bin under a smog-choked, ruined skyline with a barbed-wire fence. Effects are slime splashes, maggots and falling ash. Fonts are Creepster and Courier Prime. Regenerate it with `art-export zombie-theme <dir>` (art in `ZombieArt.swift`).
 
 ### Making a theme
 
@@ -252,5 +253,5 @@ Known quirk: the first game you finish always shows "New Record".
 
 ## Credits
 
-- Fonts: Lilita One and Nunito, SIL Open Font License (see `FruitStack/Resources/Fonts`). Neon Grid uses Orbitron and Exo 2, also SIL Open Font License (see `FruitStack/Resources/Themes/neon-grid`).
+- Fonts: Lilita One and Nunito, SIL Open Font License (see `FruitStack/Resources/Fonts`). Neon Grid uses Orbitron and Exo 2, and Dead Harvest uses Creepster and Courier Prime. All of these are also SIL Open Font License; see each theme's folder under `FruitStack/Resources/Themes/`.
 - Music and sound effects: synthesized for this project by `Tools/audio/synth.py`.

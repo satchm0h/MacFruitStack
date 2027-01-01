@@ -10,6 +10,8 @@ public enum FruitStyle: Sendable {
     case outline
     /// Glowing laser-line rendering of the same shapes (Neon Grid theme).
     case neon
+    /// Rotting, stitched-up printed fruit (Dead Harvest theme).
+    case rotten
 }
 
 /// Vintage crate-label fruit illustrations drawn with Core Graphics (spec 8.3, 8.4).
@@ -28,6 +30,7 @@ public enum FruitArt {
             ctx.scaleBy(x: radius, y: radius)
             let pen = Pen(ctx: ctx, ow: outline / radius, px: 1 / radius, style: style, seed: UInt64(tier) * 7919)
             pen.neonColor = NeonArt.fruitColors[max(0, min(10, tier - 1))]
+            pen.tier = tier
             pen.neonGlow = max(3, radius * 0.06)
             for part in parts(tier: tier, pen: pen) { pen.print(part) }
         }
@@ -59,6 +62,7 @@ public enum FruitArt {
         var rng: ArtRandom
         var neonColor = RGB(0x00E5FF)
         var neonGlow: CGFloat = 6
+        var tier = 1
 
         init(ctx: CGContext, ow: CGFloat, px: CGFloat, style: FruitStyle, seed: UInt64) {
             self.ctx = ctx
@@ -95,7 +99,10 @@ public enum FruitArt {
                 ctx.restoreGState()
                 Draw.neonInk = nil
                 Draw.glowStroke(ctx, part.path, neonColor, width: ow * 1.05, glow: neonGlow)
-            case .normal:
+            case .normal, .rotten:
+                let rotten = style == .rotten
+                if rotten { Draw.colorMap = ZombieArt.rot }
+                defer { Draw.colorMap = nil }
                 // 1. Paper shows through where the ink misses.
                 Draw.fill(ctx, part.path, Palette.paperLight)
                 // 2. Color layer, slightly misregistered.
@@ -104,9 +111,11 @@ public enum FruitArt {
                 ctx.addPath(part.path)
                 ctx.clip()
                 part.paint(ctx)
+                if rotten && part.grain { ZombieArt.decay(ctx, part.path, pen: self) }
                 ctx.restoreGState()
                 // 3. Paper grain.
                 if part.grain { grain(part.path) }
+                if rotten && part.grain { ZombieArt.stitches(ctx, part.path, pen: self) }
                 // 4. Key plate: plum lines at the true position.
                 if !part.keyLines.isEmpty {
                     ctx.saveGState()

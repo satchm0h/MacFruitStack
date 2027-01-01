@@ -182,6 +182,46 @@ case "theme-template":
     """
     try! readme.write(toFile: "\(dir)/README.txt", atomically: true, encoding: .utf8)
     print("wrote \(dir)")
+case "zombie-theme":
+    // Writes the Dead Harvest theme as plain image files (theme.json is hand-written).
+    let dir = args.count > 2 ? args[2] : "/tmp/dead-harvest"
+    try? FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
+    let ppu: CGFloat = 14
+    for t in 1 ... 11 {
+        let r = diameters[t - 1] / 2 * ppu
+        writePNG(FruitArt.image(tier: t, radius: r, outline: 4, style: .rotten), "\(dir)/fruit_\(String(format: "%02d", t)).png")
+        writePNG(ZombieArt.badge(tier: t, size: 96), "\(dir)/symbol_\(String(format: "%02d", t)).png")
+    }
+    writePNG(ZombieArt.crateBack(ppu: 16), "\(dir)/crate_back.png")
+    writePNG(ZombieArt.crateFront(ppu: 16, outline: 5), "\(dir)/crate_front.png")
+    writePNG(ZombieArt.background(width: 2880, height: 1800, scale: 2), "\(dir)/background.png")
+    writePNG(ZombieArt.slime(size: 64), "\(dir)/particle_juice.png")
+    writePNG(ZombieArt.maggot(size: 48), "\(dir)/particle_seed.png")
+    writePNG(ZombieArt.ash(size: 48), "\(dir)/particle_confetti.png")
+    writePNG(ZombieArt.cardTile(size: 256, scale: 2), "\(dir)/paper.png")
+    writePNG(ZombieArt.icon(size: 512), "\(dir)/icon.png")
+    print("wrote \(dir)")
+case "zombie-sheet":
+    let out = args.count > 2 ? args[2] : "/tmp/zombie-sheet.png"
+    let ppu: CGFloat = 9
+    let W = 1800, H = 760
+    let img = Draw.image(width: W, height: H) { ctx in
+        ctx.setFillColor(RGB(0x34382B).cg)
+        ctx.fill(CGRect(x: 0, y: 0, width: W, height: H))
+        var x: CGFloat = 30
+        for (i, d) in diameters.enumerated() {
+            let r = d * ppu / 2
+            let f = FruitArt.image(tier: i + 1, radius: r, outline: 3, style: .rotten)
+            let sz = CGFloat(f.width)
+            ctx.draw(f, in: CGRect(x: x + r - sz / 2, y: 480 - sz / 2, width: sz, height: sz))
+            let g = FruitArt.image(tier: i + 1, radius: r * 0.5, outline: 2, style: .rotten)
+            let gs = CGFloat(g.width)
+            ctx.draw(g, in: CGRect(x: x + r - gs / 2, y: 110 - gs / 2, width: gs, height: gs))
+            x += d * ppu + 18
+        }
+    }
+    writePNG(img, out)
+    print("wrote \(out)")
 case "neon-theme":
     // Writes the Neon Grid theme as plain image files, exactly like a user theme.
     let dir = args.count > 2 ? args[2] : "/tmp/neon-grid"

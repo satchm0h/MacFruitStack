@@ -37,7 +37,8 @@ public struct PaletteSet: Sendable {
     /// Text drawn directly on the background.
     public var onBackground = RGB(0x3B2230)
     public var wood = RGB(0xC98F56)
-    public var woodDark = RGB(0xA46F3E)
+    /// Crate shading, and secondary labels on cards (Best, Biggest fruit, stats).
+    public var woodDark = RGB(0x96622F)
     public var woodLight = RGB(0xDDAA72)
     public var interior = RGB(0xF3DFBC)
     public var accent = RGB(0x1F7A78)
