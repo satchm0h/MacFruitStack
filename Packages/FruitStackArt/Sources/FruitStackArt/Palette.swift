@@ -67,6 +67,13 @@ public struct PaletteSet: Sendable {
 
     public init() {}
 
+    /// Accent for headings drawn straight on the background; falls back to `onBackground`
+    /// when the accent is too close to the background (3:1, large text).
+    public var headingOnBackground: RGB { accent.contrast(background) >= 3 ? accent : onBackground }
+
+    /// Ink for outlines drawn on the background (ladder ghosts, dotted path).
+    public var inkOnBackground: RGB { ink.contrast(background) >= 3 ? ink : onBackground }
+
     /// JSON keys accepted by themes, mapped to properties.
     public static let keys: [String: WritableKeyPath<PaletteSet, RGB>] = [
         "ink": \.ink, "background": \.background, "card": \.card, "onBackground": \.onBackground,
@@ -90,6 +97,18 @@ extension RGB {
         } else {
             self.init(UInt32(v >> 8), alpha: CGFloat(v & 0xFF) / 255)
         }
+    }
+
+    /// WCAG relative luminance (alpha ignored).
+    public var luminance: CGFloat {
+        func lin(_ v: CGFloat) -> CGFloat { v <= 0.03928 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4) }
+        return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+    }
+
+    /// WCAG contrast ratio with another color (1...21).
+    public func contrast(_ o: RGB) -> CGFloat {
+        let a = luminance, b = o.luminance
+        return (max(a, b) + 0.05) / (min(a, b) + 0.05)
     }
 
     public var hex: String {

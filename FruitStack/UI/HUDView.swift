@@ -23,7 +23,7 @@ struct HUDView: View {
                 }
 
                 VStack(spacing: 10) {
-                    LabelHeading(text: "Fruit Ladder", size: 16)
+                    LabelHeading(text: "Fruit Ladder", size: 16, color: Theme.headingOnBackground)
                     LadderView(discovered: model.hud.discovered, vertical: true, length: min(l.rightPanel.height - 60, 640), showSymbols: model.settings.showSymbols)
                 }
                 .frame(width: l.rightPanel.width, height: l.rightPanel.height, alignment: .top)
@@ -169,7 +169,7 @@ struct LadderView: View {
             Path { p in
                 p.addLines(pts)
             }
-            .stroke(Theme.plum.opacity(0.3), style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [2, 6]))
+            .stroke(Theme.inkOnBackground.opacity(0.35), style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [2, 6]))
             ForEach(0 ..< n, id: \.self) { i in
                 let d = i < discovered.count ? discovered[i] : false
                 FruitSticker(tier: i + 1, size: size, discovered: d, showSymbol: showSymbols)

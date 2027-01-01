@@ -128,6 +128,60 @@ case "scene":
     writePNG(img, out)
     writePNG(IconArt.icon(size: 512), "/tmp/icon512.png")
     print("wrote \(out)")
+case "theme-template":
+    // art-export theme-template <dir> [classic|neon]
+    // A complete, editable theme folder: every image at reference resolution, a theme.json with
+    // every option, and README.txt with the exact geometry. Same layout the game's exporter uses.
+    let dir = args.count > 2 ? args[2] : "/tmp/new-theme"
+    let neon = args.count > 3 && args[3] == "neon"
+    try? FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
+    let fruitPPU: CGFloat = 14, cratePPU: CGFloat = 16
+    var fruitLines: [String] = []
+    let names = ["Cherry", "Strawberry", "Grapes", "Dekopon", "Persimmon", "Apple", "Pear", "Peach", "Pineapple", "Melon", "Watermelon"]
+    for t in 1 ... 11 {
+        let r = diameters[t - 1] / 2 * fruitPPU
+        let img = FruitArt.image(tier: t, radius: r, outline: 4, style: neon ? .neon : .normal)
+        writePNG(img, "\(dir)/fruit_\(String(format: "%02d", t)).png")
+        writePNG(neon ? NeonArt.badge(tier: t, size: 96) : SymbolArt.badge(tier: t, size: 96, outline: 3), "\(dir)/symbol_\(String(format: "%02d", t)).png")
+        fruitLines.append("  fruit_\(String(format: "%02d", t)).png  \(names[t - 1]): \(img.width)x\(img.height) px, circle \(Int((2 * r).rounded())) px wide")
+    }
+    writePNG(neon ? NeonArt.crateBack(ppu: cratePPU) : SceneArt.crateBack(ppu: cratePPU), "\(dir)/crate_back.png")
+    writePNG(neon ? NeonArt.crateFront(ppu: cratePPU) : SceneArt.crateFront(ppu: cratePPU, outline: 5), "\(dir)/crate_front.png")
+    writePNG(neon ? NeonArt.background(width: 2880, height: 1800, scale: 2) : SceneArt.background(width: 2880, height: 1800, scale: 2), "\(dir)/background.png")
+    writePNG(neon ? NeonArt.spark(size: 64) : SceneArt.juiceDrop(size: 64), "\(dir)/particle_juice.png")
+    writePNG(neon ? NeonArt.shard(size: 48) : SceneArt.seed(size: 48), "\(dir)/particle_seed.png")
+    writePNG(neon ? NeonArt.streak(size: 48) : SceneArt.confetti(size: 48), "\(dir)/particle_confetti.png")
+    writePNG(neon ? NeonArt.cardTile(size: 256, scale: 2) : SceneArt.paperTile(size: 256, scale: 2), "\(dir)/paper.png")
+    writePNG(neon ? NeonArt.icon(size: 512) : IconArt.icon(size: 512), "\(dir)/icon.png")
+    // theme.json with every palette key (Classic defaults; Neon values come from neon-grid/theme.json).
+    let p = PaletteSet()
+    var colors: [String: String] = [:]
+    for (k, kp) in PaletteSet.keys { colors[k] = p[keyPath: kp].hex }
+    let manifest: [String: Any] = [
+        "name": "New Theme", "author": "", "description": "", "version": 1,
+        "fruitCircleFraction": Double(1 / FruitArt.canvasHalfExtent),
+        "tintParticles": true,
+        "blend": ["fruits": neon ? "add" : "alpha", "particles": neon ? "add" : "alpha", "crateFront": "alpha", "crateBack": "alpha"],
+        "fonts": ["display": "LilitaOne", "body": "Nunito"],
+        "colors": colors,
+        "fruits": (0 ..< 11).map { ["name": names[$0], "juiceColor": (neon ? NeonArt.fruitColors[$0] : p.juice[$0]).hex] },
+    ]
+    let json = try! JSONSerialization.data(withJSONObject: manifest, options: [.prettyPrinted, .sortedKeys])
+    try! json.write(to: URL(fileURLWithPath: "\(dir)/theme.json"))
+    let o = SceneArt.CrateMetrics().outer
+    func cx(_ x: CGFloat) -> Int { Int(((x - o.minX) * cratePPU).rounded()) }
+    func cy(_ y: CGFloat) -> Int { Int(((y - o.minY) * cratePPU).rounded()) }
+    let readme = """
+    FRUIT STACK THEME TEMPLATE
+    Fruit images: square; collision circle centered, diameter = fruitCircleFraction x width (\(String(format: "%.4f", Double(1 / FruitArt.canvasHalfExtent)))).
+    Drawn at \(Int(fruitPPU)) px per game unit:
+    \(fruitLines.joined(separator: "\n"))
+    Crate images: \(Int(o.width * cratePPU))x\(Int(o.height * cratePPU)) px (\(Int(cratePPU)) px/unit), both stretched over the same rectangle.
+      Inside of the crate, pixels from the image's left / bottom: left wall x=\(cx(0)), right wall x=\(cx(100)), floor y=\(cy(0)), wall tops y=\(cy(130)), overflow line y=\(cy(115)).
+    Background: 2880x1800, scaled to cover the window.
+    """
+    try! readme.write(toFile: "\(dir)/README.txt", atomically: true, encoding: .utf8)
+    print("wrote \(dir)")
 case "neon-theme":
     // Writes the Neon Grid theme as plain image files, exactly like a user theme.
     let dir = args.count > 2 ? args[2] : "/tmp/neon-grid"

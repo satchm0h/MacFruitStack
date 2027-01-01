@@ -256,7 +256,7 @@ struct FruitSticker: View {
             if discovered {
                 Circle().strokeBorder(Theme.plum, lineWidth: 2)
             } else {
-                Circle().strokeBorder(Theme.plum.opacity(0.4), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
+                Circle().strokeBorder(Theme.inkOnBackground.opacity(0.5), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
             }
             Image(nsImage: ArtCache.shared.fruitImage(tier: tier, radiusPoints: fr, style: discovered ? .normal : .outline))
                 .offset(y: fr * 0.08)

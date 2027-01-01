@@ -352,7 +352,7 @@ final class ThemeManager {
         case .silhouette:
             return render(img, width: size, height: size, fit: .aspectFit, tint: Palette.plum)
         case .outline:
-            return render(img, width: size, height: size, fit: .aspectFit, tint: Palette.plum.alpha(0.3))
+            return render(img, width: size, height: size, fit: .aspectFit, tint: Palette.active.inkOnBackground.alpha(0.3))
         case .normal, .neon:
             return render(img, width: size, height: size, fit: .aspectFit)
         }

@@ -78,7 +78,7 @@ public enum FruitArt {
             case .outline:
                 ctx.saveGState()
                 ctx.setLineDash(phase: 0, lengths: [px * 5, px * 4])
-                Draw.stroke(ctx, part.path, Palette.plum.alpha(0.55), ow * 0.8, cap: .butt)
+                Draw.stroke(ctx, part.path, Palette.active.inkOnBackground.alpha(0.55), ow * 0.8, cap: .butt)
                 ctx.restoreGState()
             case .neon:
                 // Faint body tint so shapes read as solid objects, then laser lines.

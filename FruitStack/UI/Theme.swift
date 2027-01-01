@@ -23,6 +23,9 @@ enum Theme {
     static var titleFill: Color { color(Palette.active.titleFill) }
     static var titleOutline: Color { color(Palette.active.titleOutline) }
     static var titleShadow: Color { color(Palette.active.titleShadow) }
+    /// Colors for things drawn straight on the background (readable on any theme).
+    static var headingOnBackground: Color { color(Palette.active.headingOnBackground) }
+    static var inkOnBackground: Color { color(Palette.active.inkOnBackground) }
 
     /// True when the theme's background is dark.
     static var isDark: Bool {
